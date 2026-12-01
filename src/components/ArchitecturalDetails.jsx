@@ -168,16 +168,127 @@ export function SlidingGlassDoor({
   );
 }
 
+export function SecurityBalconyDoor({
+  position,
+  rotation = [0, 0, 0],
+  width = 4.4,
+  height = 7.4,
+  defaultOpen = false
+}) {
+  const [isOpen, setIsOpen] = React.useState(defaultOpen);
+  const frameThick = 0.2;
+  const innerW = width - frameThick * 2;
+  const sideWinW = innerW * 0.34;
+  const doorW = innerW - sideWinW - 0.14;
+  const doorH = height - frameThick * 2;
+
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Heavy Steel Security Outer Frame */}
+      <mesh castShadow position={[0, height / 2 - frameThick / 2, 0]}>
+        <boxGeometry args={[width, frameThick, 0.42]} />
+        <meshStandardMaterial color="#272b30" metalness={0.65} roughness={0.35} />
+      </mesh>
+      <mesh castShadow position={[0, -height / 2 + frameThick / 2, 0]}>
+        <boxGeometry args={[width, frameThick, 0.42]} />
+        <meshStandardMaterial color="#272b30" metalness={0.65} roughness={0.35} />
+      </mesh>
+      <mesh castShadow position={[-width / 2 + frameThick / 2, 0, 0]}>
+        <boxGeometry args={[frameThick, height, 0.42]} />
+        <meshStandardMaterial color="#272b30" metalness={0.65} roughness={0.35} />
+      </mesh>
+      <mesh castShadow position={[width / 2 - frameThick / 2, 0, 0]}>
+        <boxGeometry args={[frameThick, height, 0.42]} />
+        <meshStandardMaterial color="#272b30" metalness={0.65} roughness={0.35} />
+      </mesh>
+      {/* Center Steel Mullion Post */}
+      <mesh castShadow position={[-innerW / 2 + sideWinW + 0.07, 0, 0]}>
+        <boxGeometry args={[0.14, doorH, 0.42]} />
+        <meshStandardMaterial color="#272b30" metalness={0.65} roughness={0.35} />
+      </mesh>
+
+      {/* Left Fixed Laminated Window with Steel Security Grille */}
+      <group position={[-innerW / 2 + sideWinW / 2, 0, 0]}>
+        <mesh>
+          <planeGeometry args={[sideWinW, doorH]} />
+          <meshStandardMaterial
+            color="#b7d5e5"
+            transparent
+            opacity={0.28}
+            roughness={0.1}
+            depthWrite={false}
+            side={2}
+          />
+        </mesh>
+        {/* Horizontal Security Bars */}
+        {[-2.4, -1.2, 0, 1.2, 2.4].map((y, idx) => (
+          <mesh key={`hbar-${idx}`} castShadow position={[0, y, 0]}>
+            <boxGeometry args={[sideWinW, 0.08, 0.1]} />
+            <meshStandardMaterial color="#1f2328" metalness={0.75} roughness={0.3} />
+          </mesh>
+        ))}
+        {/* Vertical Security Bars */}
+        {[-sideWinW * 0.25, sideWinW * 0.25].map((x, idx) => (
+          <mesh key={`vbar-${idx}`} castShadow position={[x, 0, 0]}>
+            <boxGeometry args={[0.08, doorH, 0.1]} />
+            <meshStandardMaterial color="#1f2328" metalness={0.75} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Right Solid Reinforced Steel-Core Wood Security Door (click to open/close outward onto balcony) */}
+      <group
+        position={[innerW / 2, 0, 0]}
+        rotation={[0, isOpen ? -0.95 : 0, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen((prev) => !prev);
+        }}
+      >
+        <mesh castShadow position={[-doorW / 2, 0, 0]}>
+          <boxGeometry args={[doorW, doorH, 0.22]} />
+          <meshStandardMaterial color="#4a3323" roughness={0.5} metalness={0.15} />
+        </mesh>
+        {/* Reinforced Steel Trim Strip */}
+        <mesh position={[-doorW + 0.12, 0, 0]}>
+          <boxGeometry args={[0.14, doorH, 0.25]} />
+          <meshStandardMaterial color="#272b30" metalness={0.7} roughness={0.3} />
+        </mesh>
+        {/* Multi-Point Deadbolt + Lever Handle */}
+        <mesh position={[-doorW + 0.24, 0.35, 0.14]}>
+          <boxGeometry args={[0.14, 0.26, 0.08]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh position={[-doorW + 0.24, 0.0, 0.16]}>
+          <boxGeometry args={[0.32, 0.08, 0.1]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh position={[-doorW + 0.24, 0.0, -0.16]}>
+          <boxGeometry args={[0.32, 0.08, 0.1]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 export function OpenDoor({
   position,
   rotation = [0, 0, 0],
   width = 2.8,
   height = 7.2,
   defaultOpen = true,
-  doorColor = "#8f6a4a"
+  doorColor = "#8f6a4a",
+  hingeSide = "left"
 }) {
   const [isOpen, setIsOpen] = React.useState(defaultOpen);
   const jambThick = 0.16;
+  const leafWidth = width - jambThick * 2;
+  const isRightHinge = hingeSide === "right";
+  const hingeX = isRightHinge ? width / 2 - jambThick : -width / 2 + jambThick;
+  const leafCenterX = isRightHinge ? -leafWidth / 2 : leafWidth / 2;
+  const handleX = isRightHinge ? -leafWidth + 0.3 : leafWidth - 0.3;
+  const openAngle = isRightHinge ? -0.95 : 0.95;
 
   return (
     <group position={position} rotation={rotation}>
@@ -199,23 +310,23 @@ export function OpenDoor({
 
       {/* Hinged Door Leaf (click to toggle open/closed) */}
       <group
-        position={[-width / 2 + jambThick, 0, 0]}
-        rotation={[0, isOpen ? 0.95 : 0, 0]}
+        position={[hingeX, 0, 0]}
+        rotation={[0, isOpen ? openAngle : 0, 0]}
         onClick={(e) => {
           e.stopPropagation();
           setIsOpen((prev) => !prev);
         }}
       >
-        <mesh castShadow position={[(width - jambThick * 2) / 2, (height - jambThick) / 2, 0]}>
-          <boxGeometry args={[width - jambThick * 2, height - jambThick, 0.14]} />
+        <mesh castShadow position={[leafCenterX, (height - jambThick) / 2, 0]}>
+          <boxGeometry args={[leafWidth, height - jambThick, 0.14]} />
           <meshStandardMaterial color={doorColor} roughness={0.55} />
         </mesh>
         {/* Brass Handle */}
-        <mesh position={[width - jambThick * 2 - 0.3, 3.4, 0.1]}>
+        <mesh position={[handleX, 3.4, 0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
           <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
         </mesh>
-        <mesh position={[width - jambThick * 2 - 0.3, 3.4, -0.1]}>
+        <mesh position={[handleX, 3.4, -0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
           <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
         </mesh>
@@ -224,7 +335,101 @@ export function OpenDoor({
   );
 }
 
-export function WallTV({ position, rotation = [0, 0, 0], width = 3.8 }) {
+export function WallTV({ position, rotation = [0, 0, 0], width = 3.8, luxury = false }) {
+  if (luxury) {
+    const marbleW = width + 1.4;
+    const panelH = 7.6;
+    const sideW = 1.4;
+    const consoleW = marbleW + sideW * 1.4;
+
+    return (
+      <group position={position} rotation={rotation}>
+        {/* Center White Marble Feature Backdrop */}
+        <mesh castShadow receiveShadow position={[0, panelH / 2 + 0.8, 0.04]}>
+          <boxGeometry args={[marbleW, panelH, 0.14]} />
+          <meshStandardMaterial color="#f5f2ec" roughness={0.2} metalness={0.05} />
+        </mesh>
+
+        {/* Warm Recessed LED Cove Strips Flanking Marble Panel */}
+        {[-marbleW / 2 - 0.04, marbleW / 2 + 0.04].map((lx, idx) => (
+          <mesh key={`led-${idx}`} position={[lx, panelH / 2 + 0.8, 0.12]}>
+            <boxGeometry args={[0.07, panelH, 0.06]} />
+            <meshStandardMaterial
+              color="#fff3d6"
+              emissive="#ffcf70"
+              emissiveIntensity={1.3}
+            />
+          </mesh>
+        ))}
+        {/* Top LED Strip */}
+        <mesh position={[0, panelH + 0.84, 0.12]}>
+          <boxGeometry args={[marbleW + sideW * 2, 0.07, 0.06]} />
+          <meshStandardMaterial
+            color="#fff3d6"
+            emissive="#ffcf70"
+            emissiveIntensity={1.1}
+          />
+        </mesh>
+
+        {/* Left & Right Fluted/Paneled Beige-Wood Side Wings */}
+        {[-marbleW / 2 - sideW / 2 - 0.08, marbleW / 2 + sideW / 2 + 0.08].map((sx, sideIdx) => (
+          <group key={`wing-${sideIdx}`} position={[sx, panelH / 2 + 0.8, 0.02]}>
+            <mesh castShadow receiveShadow>
+              <boxGeometry args={[sideW, panelH, 0.1]} />
+              <meshStandardMaterial color="#d9ccb8" roughness={0.65} />
+            </mesh>
+            {[-0.4, 0, 0.4].map((gx, gIdx) => (
+              <mesh key={`groove-${gIdx}`} position={[gx, 0, 0.06]}>
+                <boxGeometry args={[0.06, panelH - 0.4, 0.04]} />
+                <meshStandardMaterial color="#b59e80" roughness={0.5} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+
+        {/* Gold Trim Frame around Marble Backdrop */}
+        <mesh position={[0, panelH / 2 + 0.8, 0.12]}>
+          <boxGeometry args={[marbleW - 0.15, 0.04, 0.02]} />
+          <meshStandardMaterial color="#c8a96e" metalness={0.8} roughness={0.25} />
+        </mesh>
+
+        {/* Large Slim-Bezel Flatscreen TV */}
+        <mesh castShadow position={[0, 4.4, 0.2]}>
+          <boxGeometry args={[width + 0.6, 2.7, 0.12]} />
+          <meshStandardMaterial color="#11141a" roughness={0.15} metalness={0.45} />
+        </mesh>
+
+        {/* Floating White Marble Media Console */}
+        <mesh castShadow receiveShadow position={[0, 0.72, 0.58]}>
+          <boxGeometry args={[consoleW, 0.95, 1.15]} />
+          <meshStandardMaterial color="#f2efe9" roughness={0.22} />
+        </mesh>
+        {/* Console Drawer Seams */}
+        {[-consoleW * 0.25, 0, consoleW * 0.25].map((dx, idx) => (
+          <mesh key={`seam-${idx}`} position={[dx, 0.72, 1.16]}>
+            <boxGeometry args={[0.03, 0.85, 0.02]} />
+            <meshStandardMaterial color="#c8c2b8" />
+          </mesh>
+        ))}
+        {/* Under-Console Warm LED Strip */}
+        <mesh position={[0, 0.22, 0.55]}>
+          <boxGeometry args={[consoleW - 0.4, 0.05, 0.9]} />
+          <meshStandardMaterial
+            color="#fff3d6"
+            emissive="#ffcf70"
+            emissiveIntensity={0.9}
+          />
+        </mesh>
+
+        {/* Black Soundbar on Console */}
+        <mesh castShadow position={[0, 1.28, 0.65]}>
+          <boxGeometry args={[width * 0.65, 0.18, 0.26]} />
+          <meshStandardMaterial color="#1b1e24" roughness={0.3} metalness={0.3} />
+        </mesh>
+      </group>
+    );
+  }
+
   return (
     <group position={position} rotation={rotation}>
       {/* Screen */}
@@ -336,52 +541,108 @@ export function StaircaseDetails({ width, depth }) {
 
 export function KitchenDetails({ width, depth }) {
   const counterH = 2.8;
-  const counterD = 2.2;
+  const counterD = 2.1;
 
   return (
     <group>
-      {/* Top Counter (clear of the Dining-to-Kitchen door on the left) */}
-      <mesh castShadow receiveShadow position={[1.8, counterH / 2, -depth / 2 + 1.4]}>
-        <boxGeometry args={[width - 4.0, counterH, counterD]} />
+      {/* 1. North-East Prep Counter (clear of Dining-to-Kitchen door on the left) */}
+      <mesh castShadow receiveShadow position={[2.2, counterH / 2, -depth / 2 + 1.3]}>
+        <boxGeometry args={[width - 4.8, counterH, counterD]} />
         <meshStandardMaterial color="#4e545b" roughness={0.5} />
       </mesh>
-      <mesh receiveShadow position={[1.8, counterH + 0.08, -depth / 2 + 1.4]}>
-        <boxGeometry args={[width - 3.9, 0.16, counterD + 0.1]} />
+      <mesh receiveShadow position={[2.2, counterH + 0.08, -depth / 2 + 1.3]}>
+        <boxGeometry args={[width - 4.7, 0.16, counterD + 0.1]} />
         <meshStandardMaterial color="#d4d7db" roughness={0.25} />
       </mesh>
 
-      {/* Bottom Main Counter (with Sink & Cooktop) */}
-      <mesh castShadow receiveShadow position={[-1.2, counterH / 2, depth / 2 - 1.2]}>
-        <boxGeometry args={[width - 2.6, counterH, counterD]} />
+      {/* 2. East Wall Cooking Counter (below East Window) */}
+      <mesh castShadow receiveShadow position={[width / 2 - 1.1, counterH / 2, 0]}>
+        <boxGeometry args={[2.0, counterH, depth - 5.2]} />
         <meshStandardMaterial color="#3c4045" roughness={0.5} />
       </mesh>
-      <mesh receiveShadow position={[-1.2, counterH + 0.08, depth / 2 - 1.2]}>
-        <boxGeometry args={[width - 2.5, 0.16, counterD + 0.1]} />
+      <mesh receiveShadow position={[width / 2 - 1.1, counterH + 0.08, 0]}>
+        <boxGeometry args={[2.1, 0.16, depth - 5.1]} />
         <meshStandardMaterial color="#202326" roughness={0.2} />
       </mesh>
 
-      {/* Double Stainless Sink */}
-      <mesh position={[0.2, counterH + 0.17, depth / 2 - 1.2]}>
-        <boxGeometry args={[2.2, 0.06, 1.4]} />
+      {/* 4-Burner Induction Cooktop on East Counter */}
+      <mesh position={[width / 2 - 1.1, counterH + 0.18, -0.5]}>
+        <boxGeometry args={[1.4, 0.05, 2.4]} />
+        <meshStandardMaterial color="#111315" roughness={0.15} metalness={0.3} />
+      </mesh>
+      {[
+        [-0.3, -0.55],
+        [0.3, -0.55],
+        [-0.3, 0.55],
+        [0.3, 0.55]
+      ].map(([ox, oz], idx) => (
+        <mesh
+          key={`burner-${idx}`}
+          position={[width / 2 - 1.1 + ox, counterH + 0.21, -0.5 + oz]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <ringGeometry args={[0.16, 0.22, 18]} />
+          <meshBasicMaterial color="#4b5563" />
+        </mesh>
+      ))}
+
+      {/* 3. South Front Sink Counter (centered under South Window, clear of Washing Machine bay on SW) */}
+      <mesh castShadow receiveShadow position={[1.3, counterH / 2, depth / 2 - 1.15]}>
+        <boxGeometry args={[width - 3.0, counterH, counterD]} />
+        <meshStandardMaterial color="#3c4045" roughness={0.5} />
+      </mesh>
+      <mesh receiveShadow position={[1.3, counterH + 0.08, depth / 2 - 1.15]}>
+        <boxGeometry args={[width - 2.9, 0.16, counterD + 0.1]} />
+        <meshStandardMaterial color="#202326" roughness={0.2} />
+      </mesh>
+
+      {/* Double Stainless Sink + Swan-Neck Faucet (aligned under Front Window) */}
+      <mesh position={[1.25, counterH + 0.17, depth / 2 - 1.15]}>
+        <boxGeometry args={[2.2, 0.06, 1.35]} />
         <meshStandardMaterial color="#b4bcc4" metalness={0.7} roughness={0.25} />
       </mesh>
-      {/* Faucet */}
-      <mesh position={[0.2, counterH + 0.55, depth / 2 - 1.75]}>
-        <cylinderGeometry args={[0.06, 0.06, 0.7, 8]} />
+      <mesh position={[1.25, counterH + 0.55, depth / 2 - 1.65]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.75, 8]} />
+        <meshStandardMaterial color="#d1d5db" metalness={0.85} roughness={0.2} />
+      </mesh>
+      <mesh position={[1.25, counterH + 0.9, depth / 2 - 1.45]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.05, 0.05, 0.45, 8]} />
         <meshStandardMaterial color="#d1d5db" metalness={0.85} roughness={0.2} />
       </mesh>
 
-      {/* Induction Cooktop */}
-      <mesh position={[-3.2, counterH + 0.17, depth / 2 - 1.2]}>
-        <boxGeometry args={[2.2, 0.05, 1.5]} />
-        <meshStandardMaterial color="#111315" roughness={0.15} metalness={0.3} />
+      {/* Countertop Over Washing Machine Bay (SW Left Corner) */}
+      <mesh receiveShadow position={[-width / 2 + 1.4, counterH + 0.08, depth / 2 - 1.15]}>
+        <boxGeometry args={[2.6, 0.16, counterD + 0.1]} />
+        <meshStandardMaterial color="#202326" roughness={0.2} />
       </mesh>
 
-      {/* Right Side Counter / Pantry */}
-      <mesh castShadow receiveShadow position={[width / 2 - 1.1, counterH / 2, 0]}>
-        <boxGeometry args={[2.0, counterH, depth - 5]} />
-        <meshStandardMaterial color="#3c4045" roughness={0.5} />
-      </mesh>
+      {/* 4. West Wall Appliance Zone (Double-Door Fridge + Tall Microwave/Pantry Tower) */}
+      {/* Double-Door Stainless Refrigerator */}
+      <group position={[-width / 2 + 1.3, 0, 0.2]}>
+        <mesh castShadow receiveShadow position={[0, 3.1, 0]}>
+          <boxGeometry args={[2.2, 6.2, 2.8]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.55} roughness={0.28} />
+        </mesh>
+        {/* Center Door Seam */}
+        <mesh position={[1.11, 3.1, 0]}>
+          <boxGeometry args={[0.03, 6.0, 0.05]} />
+          <meshStandardMaterial color="#475569" />
+        </mesh>
+        {/* Vertical Handles */}
+        <mesh position={[1.15, 3.2, -0.22]}>
+          <boxGeometry args={[0.06, 2.4, 0.06]} />
+          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.2} />
+        </mesh>
+        <mesh position={[1.15, 3.2, 0.22]}>
+          <boxGeometry args={[0.06, 2.4, 0.06]} />
+          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.2} />
+        </mesh>
+        {/* Water/Ice Dispenser Panel */}
+        <mesh position={[1.11, 3.5, -0.75]}>
+          <boxGeometry args={[0.04, 1.0, 0.65]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.3} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -446,6 +707,69 @@ export function BalconyDetails({ width, depth }) {
       {/* Balcony Corner Plants */}
       <PottedPlant position={[-width / 2 + 0.7, 0.15, -depth / 2 + 0.8]} scale={1.1} />
       <PottedPlant position={[width / 2 - 0.7, 0.15, -depth / 2 + 0.8]} scale={0.95} />
+    </group>
+  );
+}
+
+export function FalseCeiling({ width, depth, wallHeight }) {
+  const y = wallHeight - 0.25;
+  const border = Math.min(1.2, width * 0.18, depth * 0.18);
+  const innerW = Math.max(1, width - border * 2);
+  const innerD = Math.max(1, depth - border * 2);
+  const ceilingColor = "#f5f1ea";
+
+  return (
+    <group position={[0, y, 0]}>
+      {/* Perimeter Tray False Ceiling (keeps center open for cutaway visibility) */}
+      {/* North & South Strips */}
+      <mesh receiveShadow position={[0, 0, -depth / 2 + border / 2]}>
+        <boxGeometry args={[width, 0.22, border]} />
+        <meshStandardMaterial color={ceilingColor} roughness={0.6} />
+      </mesh>
+      <mesh receiveShadow position={[0, 0, depth / 2 - border / 2]}>
+        <boxGeometry args={[width, 0.22, border]} />
+        <meshStandardMaterial color={ceilingColor} roughness={0.6} />
+      </mesh>
+      {/* West & East Strips */}
+      <mesh receiveShadow position={[-width / 2 + border / 2, 0, 0]}>
+        <boxGeometry args={[border, 0.22, innerD]} />
+        <meshStandardMaterial color={ceilingColor} roughness={0.6} />
+      </mesh>
+      <mesh receiveShadow position={[width / 2 - border / 2, 0, 0]}>
+        <boxGeometry args={[border, 0.22, innerD]} />
+        <meshStandardMaterial color={ceilingColor} roughness={0.6} />
+      </mesh>
+
+      {/* Warm LED Profile Light Strips along Inner Cove Edge */}
+      <mesh position={[0, -0.06, -innerD / 2]}>
+        <boxGeometry args={[innerW, 0.08, 0.08]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+      </mesh>
+      <mesh position={[0, -0.06, innerD / 2]}>
+        <boxGeometry args={[innerW, 0.08, 0.08]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+      </mesh>
+      <mesh position={[-innerW / 2, -0.06, 0]}>
+        <boxGeometry args={[0.08, 0.08, innerD]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+      </mesh>
+      <mesh position={[innerW / 2, -0.06, 0]}>
+        <boxGeometry args={[0.08, 0.08, innerD]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+      </mesh>
+
+      {/* Recessed Corner Downlights */}
+      {[
+        [-width / 2 + border * 0.5, -depth / 2 + border * 0.5],
+        [width / 2 - border * 0.5, -depth / 2 + border * 0.5],
+        [-width / 2 + border * 0.5, depth / 2 - border * 0.5],
+        [width / 2 - border * 0.5, depth / 2 - border * 0.5]
+      ].map(([lx, lz], idx) => (
+        <mesh key={`spot-${idx}`} position={[lx, -0.12, lz]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.14, 0.14, 0.04, 12]} />
+          <meshStandardMaterial color="#fff7e6" emissive="#ffd580" emissiveIntensity={1.4} />
+        </mesh>
+      ))}
     </group>
   );
 }

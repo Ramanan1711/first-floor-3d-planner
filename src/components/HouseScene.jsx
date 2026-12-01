@@ -7,6 +7,7 @@ import {
   PottedPlant,
   WindowFrame,
   SlidingGlassDoor,
+  SecurityBalconyDoor,
   OpenDoor,
   WallTV,
   FlutedWall,
@@ -87,12 +88,22 @@ function WallWithOpenings({
           height={opHeight}
           doorColor={op.doorColor ?? "#8f6a4a"}
           defaultOpen={op.defaultOpen ?? true}
+          hingeSide={op.hingeSide ?? "left"}
         />
       );
     } else if (op.type === "glassDoor") {
       segments.push(
         <SlidingGlassDoor
           key={`glass-${idx}`}
+          position={[op.offset, opHeight / 2 + 0.15, 0]}
+          width={op.width}
+          height={opHeight}
+        />
+      );
+    } else if (op.type === "securityDoor") {
+      segments.push(
+        <SecurityBalconyDoor
+          key={`sec-${idx}`}
           position={[op.offset, opHeight / 2 + 0.15, 0]}
           width={op.width}
           height={opHeight}
@@ -140,7 +151,8 @@ function WallWithDoorway({
   rotation = [0, 0, 0],
   doorColor = "#8f6a4a",
   defaultOpen = true,
-  showDoor = true
+  showDoor = true,
+  hingeSide = "left"
 }) {
   const halfWall = wallLength / 2;
   const doorLeft = doorOffset - doorWidth / 2;
@@ -176,6 +188,7 @@ function WallWithDoorway({
           height={doorHeight}
           doorColor={doorColor}
           defaultOpen={defaultOpen}
+          hingeSide={hingeSide}
         />
       )}
     </group>
@@ -223,7 +236,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
         />
       )}
 
-      {/* Master Bedroom North Wall with Balcony Glass Door + Bathroom Doorway */}
+      {/* Master Bedroom North Wall with Security Balcony Door + Bathroom Doorway */}
       {isMaster && (
         <WallWithOpenings
           wallLength={width}
@@ -231,7 +244,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
           wallThickness={wallT}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "glassDoor", offset: -width / 2 + 2.6, width: 4.4, height: 7.4 },
+            { type: "securityDoor", offset: -width / 2 + 2.6, width: 4.4, height: 7.4 },
             { type: "door", offset: -1.4, width: 2.6, height: 7.2 }
           ]}
         />
@@ -245,6 +258,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
           wallThickness={wallT}
           doorOffset={width / 2 - 2.4}
           doorWidth={2.8}
+          hingeSide="right"
           position={[0, 0, -depth / 2]}
         />
       )}
@@ -255,9 +269,11 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
           wallLength={width}
           wallHeight={wallHeight}
           wallThickness={wallT}
-          doorOffset={-width / 2 + 2.2}
+          doorOffset={width / 2 - 2.2}
           doorWidth={2.8}
+          hingeSide="right"
           position={[0, 0, -depth / 2]}
+          rotation={[0, Math.PI, 0]}
         />
       )}
 
@@ -311,7 +327,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "door", offset: 5.2, width: 2.8, height: 7.2 }
+            { type: "door", offset: 5.2, width: 2.8, height: 7.2, hingeSide: "right" }
           ]}
         />
       )}
@@ -356,12 +372,11 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
       {/* Room-Specific Architectural Details */}
       {isHall && (
         <>
-          {/* Corner Plants */}
+          {/* Corner Plant */}
           <PottedPlant position={[-width / 2 + 1.0, 0.15, -depth / 2 + 1.2]} scale={0.9} />
-          <PottedPlant position={[-width / 2 + 1.0, 0.15, 7.2]} scale={0.85} />
 
-          {/* North Wall TV & Console */}
-          <WallTV position={[-2.2, 0.15, -depth / 2 + 0.35]} width={4.2} />
+          {/* North Wall Luxury Marble TV Unit & Console */}
+          <WallTV position={[-2.0, 0.15, -depth / 2 + 0.25]} width={4.6} luxury />
         </>
       )}
 
@@ -384,6 +399,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
             doorWidth={3.2}
             doorHeight={7.6}
             doorColor="#6e472b"
+            hingeSide="right"
             position={[0, 0, -depth / 2]}
           />
           <StaircaseDetails width={width} depth={depth} />
@@ -407,6 +423,8 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
 
       {isBed2 && (
         <>
+          {/* Fluted Wood East Accent Wall behind Bed 2 */}
+          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} />
           {/* TV on West Shared Spine Wall */}
           <WallTV
             position={[-width / 2 + 0.35, 0.15, 0]}

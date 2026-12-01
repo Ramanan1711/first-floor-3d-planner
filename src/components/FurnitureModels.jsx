@@ -118,11 +118,86 @@ function BedModel({ w, d, hasNightstands, hasRug }) {
   );
 }
 
-function SofaModel({ w, d, isChaise }) {
+function SofaModel({ w, d, isChaise, isUShape }) {
   const seatH = 0.88;
   const backH = 2.0;
   const armW = 0.52;
   const innerW = Math.max(1, w - armW * 2);
+
+  if (isUShape) {
+    const sideLen = 6.2;
+    const sideD = 3.0;
+    return (
+      <group>
+        {/* Back Main Section (4 seats) */}
+        <mesh castShadow receiveShadow position={[0, 0.35, 0]}>
+          <boxGeometry args={[w, 0.45, d]} />
+          <meshStandardMaterial color="#685b4f" roughness={0.7} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, seatH, 0.15]}>
+          <boxGeometry args={[w - 0.3, 0.55, d - 0.5]} />
+          <meshStandardMaterial color="#d4c7b8" roughness={0.85} />
+        </mesh>
+        <mesh castShadow receiveShadow position={[0, backH / 2 + 0.2, -d / 2 + 0.3]}>
+          <boxGeometry args={[w, backH - 0.4, 0.58]} />
+          <meshStandardMaterial color="#c4b5a3" roughness={0.85} />
+        </mesh>
+
+        {/* Left Wing (3 seats) */}
+        <group position={[-w / 2 + sideD / 2, 0, d / 2 + sideLen / 2]}>
+          <mesh castShadow receiveShadow position={[0, 0.35, 0]}>
+            <boxGeometry args={[sideD, 0.45, sideLen]} />
+            <meshStandardMaterial color="#685b4f" roughness={0.7} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[0.15, seatH, 0]}>
+            <boxGeometry args={[sideD - 0.5, 0.55, sideLen - 0.2]} />
+            <meshStandardMaterial color="#d4c7b8" roughness={0.85} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[-sideD / 2 + 0.3, backH / 2 + 0.2, 0]}>
+            <boxGeometry args={[0.58, backH - 0.4, sideLen]} />
+            <meshStandardMaterial color="#c4b5a3" roughness={0.85} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[0, 0.95, sideLen / 2 - 0.26]}>
+            <boxGeometry args={[sideD, 1.3, 0.52]} />
+            <meshStandardMaterial color="#c4b5a3" roughness={0.8} />
+          </mesh>
+        </group>
+
+        {/* Right Wing (3 seats) */}
+        <group position={[w / 2 - sideD / 2, 0, d / 2 + sideLen / 2]}>
+          <mesh castShadow receiveShadow position={[0, 0.35, 0]}>
+            <boxGeometry args={[sideD, 0.45, sideLen]} />
+            <meshStandardMaterial color="#685b4f" roughness={0.7} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[-0.15, seatH, 0]}>
+            <boxGeometry args={[sideD - 0.5, 0.55, sideLen - 0.2]} />
+            <meshStandardMaterial color="#d4c7b8" roughness={0.85} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[sideD / 2 - 0.3, backH / 2 + 0.2, 0]}>
+            <boxGeometry args={[0.58, backH - 0.4, sideLen]} />
+            <meshStandardMaterial color="#c4b5a3" roughness={0.85} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[0, 0.95, sideLen / 2 - 0.26]}>
+            <boxGeometry args={[sideD, 1.3, 0.52]} />
+            <meshStandardMaterial color="#c4b5a3" roughness={0.8} />
+          </mesh>
+        </group>
+
+        {/* Throw Pillows along U-Sectional */}
+        {[-w * 0.28, 0, w * 0.28].map((px, idx) => (
+          <mesh
+            key={`upillow-${idx}`}
+            castShadow
+            position={[px, seatH + 0.45, -d / 2 + 0.72]}
+            rotation={[0.2, (idx - 1) * 0.15, 0]}
+          >
+            <boxGeometry args={[0.8, 0.7, 0.25]} />
+            <meshStandardMaterial color={idx % 2 === 0 ? "#a67c52" : "#b98b5b"} roughness={0.8} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
 
   return (
     <group>
@@ -369,7 +444,7 @@ export default function FurnitureModel({ item }) {
           />
         );
       case "sofa":
-        return <SofaModel w={item.w} d={item.d} isChaise={item.isChaise} />;
+        return <SofaModel w={item.w} d={item.d} isChaise={item.isChaise} isUShape={item.isUShape} />;
       case "armchair":
         return <ArmchairModel w={item.w} d={item.d} />;
       case "coffeeTable":

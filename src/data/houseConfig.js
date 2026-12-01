@@ -13,19 +13,18 @@ export const initialHouseConfig = {
     kitchen: { name: "Kitchen", width: 11, depth: 15, x: 13.5, z: 17, floorColor: "#3a3d40" }
   },
   furniture: [
-    { id: "master-bed", type: "bed", room: "masterBedroom", x: -3.5, z: -11, w: 6.5, d: 6, rotation: Math.PI / 2, hasNightstands: true, hasRug: true },
-    { id: "master-armchair-sw", type: "armchair", room: "masterBedroom", x: -5.5, z: -6.8, w: 2.3, d: 2.3, rotation: 0.6 },
-    { id: "master-armchair-ne", type: "armchair", room: "masterBedroom", x: 3.5, z: -13.2, w: 2.3, d: 2.3, rotation: -2.4 },
-    { id: "master-wardrobe", type: "wardrobe", room: "masterBedroom", x: 5.8, z: -15.6, w: 4.0, d: 1.5, rotation: 0 },
+    { id: "master-bed", type: "bed", room: "masterBedroom", x: -4.6, z: -11, w: 6.5, d: 6, rotation: Math.PI / 2, hasNightstands: true, hasRug: true },
+    { id: "master-armchair-ne", type: "armchair", room: "masterBedroom", x: 2.4, z: -7.0, w: 2.3, d: 2.3, rotation: Math.PI },
+    { id: "master-wardrobe", type: "wardrobe", room: "masterBedroom", x: 4.3, z: -15.6, w: 7, d: 1.5, rotation: 0 },
 
-    { id: "bed-2", type: "bed", room: "bedroom2", x: 15.2, z: -8.5, w: 6, d: 5.5, rotation: -Math.PI / 2, hasNightstands: true, hasRug: true },
-    { id: "bed2-wardrobe", type: "wardrobe", room: "bedroom2", x: 14, z: -1.6, w: 7, d: 1.5, rotation: Math.PI },
+    { id: "bed-2", type: "bed", room: "bedroom2", x: 15.9, z: -8.5, w: 6, d: 5.5, rotation: -Math.PI / 2, hasNightstands: true, hasRug: true },
+    { id: "bed2-armchair", type: "armchair", room: "bedroom2", x: 13.45, z: -15.0, w: 2.3, d: 2.3, rotation: 0 },
+    { id: "bed2-wardrobe", type: "wardrobe", room: "bedroom2", x: 15.3, z: -1.5, w: 7, d: 1.5, rotation: Math.PI },
 
-    { id: "hall-sofa", type: "sofa", room: "hall", x: -2.5, z: 11.2, w: 8, d: 3.5, rotation: Math.PI, isChaise: true },
-    { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.5, z: 5.5, w: 3.6, d: 2.2, rotation: 0, hasRug: true },
-    { id: "hall-armchair", type: "armchair", room: "hall", x: 2.5, z: 5.5, w: 2.4, d: 2.4, rotation: -Math.PI / 2 },
+    { id: "hall-sofa", type: "sofa", room: "hall", x: -2.0, z: 13.7, w: 11.5, d: 3.2, rotation: Math.PI, isUShape: true },
+    { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.0, z: 8.7, w: 4.0, d: 2.4, rotation: 0, hasRug: true },
 
     { id: "dining-table", type: "table", room: "dining", x: 13.5, z: 4.5, w: 6, d: 3.4, rotation: 0 },
-    { id: "washing-machine", type: "appliance", room: "kitchen", x: 17.5, z: 22.8, w: 2.2, d: 2.2, rotation: Math.PI }
+    { id: "washing-machine", type: "appliance", room: "kitchen", x: 9.5, z: 23.1, w: 2.2, d: 2.1, rotation: Math.PI }
   ]
 };

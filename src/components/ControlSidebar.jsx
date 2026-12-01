@@ -9,6 +9,8 @@ export default function ControlSidebar({
   setShowLabels,
   showFrontElevation,
   setShowFrontElevation,
+  showCeiling,
+  setShowCeiling,
   selectedFurnitureId,
   onSelectFurniture,
   onRotateFurniture,
@@ -71,7 +73,19 @@ export default function ControlSidebar({
   const selectedItem = config.furniture.find((f) => f.id === selectedFurnitureId);
 
   return (
-    <aside style={{ width: "320px", padding: "20px", background: "#0d1117", color: "#fff", overflowY: "auto" }}>
+    <aside
+      style={{
+        width: "320px",
+        minWidth: "320px",
+        flexShrink: 0,
+        height: "100%",
+        padding: "20px",
+        background: "#0d1117",
+        color: "#fff",
+        borderRight: "1px solid #30363d",
+        overflowY: "auto"
+      }}
+    >
       <h2 style={{ marginTop: 0, marginBottom: "10px" }}>3D Floor Plan Customizer</h2>
 
       <div style={{ display: "flex", gap: "6px", marginBottom: "12px" }}>
@@ -149,7 +163,7 @@ export default function ControlSidebar({
         <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Show Room Labels
       </label>
 
-      <label style={{ display: "block", marginBottom: "14px" }}>
+      <label style={{ display: "block", marginBottom: "8px" }}>
         <input
           type="checkbox"
           checked={showFrontElevation}
@@ -158,11 +172,28 @@ export default function ControlSidebar({
         Show Front Elevation
       </label>
 
+      <label style={{ display: "block", marginBottom: "14px" }}>
+        <input
+          type="checkbox"
+          checked={showCeiling}
+          onChange={(e) => setShowCeiling(e.target.checked)}
+        />{" "}
+        Show False Ceiling
+      </label>
+
       <label style={{ display: "block", marginBottom: "6px" }}>Select Room to Edit:</label>
       <select
         value={selectedRoom}
         onChange={(e) => setSelectedRoom(e.target.value)}
-        style={{ width: "100%", padding: "8px", marginBottom: "16px" }}
+        style={{
+          width: "100%",
+          padding: "8px",
+          marginBottom: "16px",
+          background: "#161b22",
+          color: "#fff",
+          border: "1px solid #30363d",
+          borderRadius: "4px"
+        }}
       >
         {Object.entries(config.rooms).map(([key, room]) => (
           <option key={key} value={key}>{room.name}</option>
@@ -189,7 +220,15 @@ export default function ControlSidebar({
       <select
         value={newItemType}
         onChange={(e) => setNewItemType(e.target.value)}
-        style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
+        style={{
+          width: "100%",
+          padding: "8px",
+          marginBottom: "10px",
+          background: "#161b22",
+          color: "#fff",
+          border: "1px solid #30363d",
+          borderRadius: "4px"
+        }}
       >
         <option value="sofa">Sofa / Seating</option>
         <option value="armchair">Armchair</option>

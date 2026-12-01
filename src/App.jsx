@@ -24,6 +24,7 @@ export default function App() {
   const [mode, setMode] = useState("view");
   const [showLabels, setShowLabels] = useState(true);
   const [showFrontElevation, setShowFrontElevation] = useState(true);
+  const [showCeiling, setShowCeiling] = useState(true);
   const [selectedFurnitureId, setSelectedFurnitureId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(() => {
@@ -130,6 +131,14 @@ export default function App() {
             />{" "}
             Front Elevation
           </label>
+          <label style={{ fontSize: "13px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={showCeiling}
+              onChange={(e) => setShowCeiling(e.target.checked)}
+            />{" "}
+            False Ceiling
+          </label>
           <button
             onClick={() => setMode("edit")}
             style={{
@@ -155,6 +164,8 @@ export default function App() {
           setShowLabels={setShowLabels}
           showFrontElevation={showFrontElevation}
           setShowFrontElevation={setShowFrontElevation}
+          showCeiling={showCeiling}
+          setShowCeiling={setShowCeiling}
           selectedFurnitureId={selectedFurnitureId}
           onSelectFurniture={setSelectedFurnitureId}
           onRotateFurniture={handleRotateFurniture}
@@ -165,12 +176,13 @@ export default function App() {
           lastSavedAt={lastSavedAt}
         />
       )}
-      <main style={{ flex: 1, height: "100%" }}>
+      <main style={{ flex: 1, minWidth: 0, height: "100%", position: "relative" }}>
         <HouseScene
           config={config}
           isViewMode={isViewMode}
           showLabels={showLabels}
           showFrontElevation={showFrontElevation}
+          showCeiling={showCeiling}
           selectedFurnitureId={isViewMode ? null : selectedFurnitureId}
           onSelectFurniture={isViewMode ? () => {} : setSelectedFurnitureId}
           onMoveFurniture={handleMoveFurniture}
