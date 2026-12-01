@@ -1,7 +1,7 @@
 import React from "react";
 import { Text } from "@react-three/drei";
 
-function WallSconce({ position, dark = false }) {
+function WallSconce({ position, dark = false, isNight = false }) {
   return (
     <group position={position}>
       <mesh castShadow>
@@ -13,15 +13,18 @@ function WallSconce({ position, dark = false }) {
         <meshStandardMaterial
           color="#fff3d6"
           emissive="#ffcf70"
-          emissiveIntensity={1.4}
+          emissiveIntensity={isNight ? 2.4 : 1.1}
           roughness={0.2}
         />
       </mesh>
+      {isNight && (
+        <pointLight position={[0, 0, 0.6]} color="#ffcf70" intensity={4} distance={9} decay={2} />
+      )}
     </group>
   );
 }
 
-function PillarLantern({ position }) {
+function PillarLantern({ position, isNight = false }) {
   return (
     <group position={position}>
       <mesh castShadow position={[0, 0.25, 0]}>
@@ -33,7 +36,7 @@ function PillarLantern({ position }) {
         <meshStandardMaterial
           color="#fff3d6"
           emissive="#ffcf70"
-          emissiveIntensity={1.2}
+          emissiveIntensity={isNight ? 2.2 : 1.0}
         />
       </mesh>
     </group>
@@ -118,7 +121,7 @@ function FoliageCluster({ position, count = 6, spread = 1.8 }) {
   );
 }
 
-export default function FrontElevation() {
+export default function FrontElevation({ isNight = false }) {
   const frontZ = 24.7;
   const cream = "#dfd3be";
   const lightWall = "#ede5d6";
@@ -203,10 +206,10 @@ export default function FrontElevation() {
       </mesh>
 
       {/* 4 Glowing Wall Sconces on Left Tower */}
-      <WallSconce position={[-3.9, 8.0, frontZ + 0.42]} />
-      <WallSconce position={[-3.9, 17.5, frontZ + 0.42]} />
-      <WallSconce position={[0.2, 6.5, frontZ + 0.48]} />
-      <WallSconce position={[0.2, 14.5, frontZ + 0.48]} />
+      <WallSconce position={[-3.9, 8.0, frontZ + 0.42]} isNight={isNight} />
+      <WallSconce position={[-3.9, 17.5, frontZ + 0.42]} isNight={isNight} />
+      <WallSconce position={[0.2, 6.5, frontZ + 0.48]} isNight={isNight} />
+      <WallSconce position={[0.2, 14.5, frontZ + 0.48]} isNight={isNight} />
 
       {/* === GROUND FLOOR PORCH & COMPOUND GATES (x: +1 to +19, y: 0 to 10) === */}
       <PorchColumn position={[3.8, 0, frontZ - 0.8]} />
@@ -226,7 +229,7 @@ export default function FrontElevation() {
         <boxGeometry args={[1.8, 4.2, 0.4]} />
         <meshStandardMaterial color={lightWall} roughness={0.75} />
       </mesh>
-      <PillarLantern position={[3.6, 4.3, frontZ + 1.0]} />
+      <PillarLantern position={[3.6, 4.3, frontZ + 1.0]} isNight={isNight} />
 
       {/* Main Double Driveway Gates */}
       <GatePanel width={3.6} height={4.4} position={[6.1, 0.15, frontZ + 1.0]} />
@@ -251,8 +254,8 @@ export default function FrontElevation() {
         >
           NO: 42
         </Text>
-        <PillarLantern position={[-3.2, 4.4, 0]} />
-        <WallSconce position={[3.0, 2.4, 0.28]} />
+        <PillarLantern position={[-3.2, 4.4, 0]} isNight={isNight} />
+        <WallSconce position={[3.0, 2.4, 0.28]} isNight={isNight} />
       </group>
 
       {/* === FIRST FLOOR BALCONY (x: 1 to 8, aligned flush with Staircase z = 21.5) === */}
@@ -272,7 +275,7 @@ export default function FrontElevation() {
         <boxGeometry args={[7.0, 0.25, 4.2]} />
         <meshStandardMaterial color={wood} roughness={0.55} />
       </mesh>
-      <WallSconce position={[3.6, 14.5, 21.72]} />
+      <WallSconce position={[3.6, 14.5, 21.72]} isNight={isNight} />
 
       {/* Balcony Dark Wood Entry Door */}
       <mesh castShadow position={[6.3, 13.8, 21.72]}>
@@ -374,8 +377,8 @@ export default function FrontElevation() {
           </mesh>
         </group>
 
-        <WallSconce position={[-2.4, 0.2, 0.56]} dark />
-        <WallSconce position={[4.5, 0.2, 0.56]} dark />
+        <WallSconce position={[-2.4, 0.2, 0.56]} dark isNight={isNight} />
+        <WallSconce position={[4.5, 0.2, 0.56]} dark isNight={isNight} />
       </group>
 
       {/* === SECOND / TERRACE LEVEL (y: 20 to 26, flush on top of First Floor) === */}

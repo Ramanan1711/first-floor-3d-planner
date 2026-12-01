@@ -539,7 +539,7 @@ export function StaircaseDetails({ width, depth }) {
   );
 }
 
-export function KitchenDetails({ width, depth }) {
+export function KitchenDetails({ width, depth, cabinetColor = "#3c4045" }) {
   const counterH = 2.8;
   const counterD = 2.1;
 
@@ -548,7 +548,7 @@ export function KitchenDetails({ width, depth }) {
       {/* 1. North-East Prep Counter (clear of Dining-to-Kitchen door on the left) */}
       <mesh castShadow receiveShadow position={[2.2, counterH / 2, -depth / 2 + 1.3]}>
         <boxGeometry args={[width - 4.8, counterH, counterD]} />
-        <meshStandardMaterial color="#4e545b" roughness={0.5} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
       <mesh receiveShadow position={[2.2, counterH + 0.08, -depth / 2 + 1.3]}>
         <boxGeometry args={[width - 4.7, 0.16, counterD + 0.1]} />
@@ -558,7 +558,7 @@ export function KitchenDetails({ width, depth }) {
       {/* 2. East Wall Cooking Counter (below East Window) */}
       <mesh castShadow receiveShadow position={[width / 2 - 1.1, counterH / 2, 0]}>
         <boxGeometry args={[2.0, counterH, depth - 5.2]} />
-        <meshStandardMaterial color="#3c4045" roughness={0.5} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
       <mesh receiveShadow position={[width / 2 - 1.1, counterH + 0.08, 0]}>
         <boxGeometry args={[2.1, 0.16, depth - 5.1]} />
@@ -589,7 +589,7 @@ export function KitchenDetails({ width, depth }) {
       {/* 3. South Front Sink Counter (centered under South Window, clear of Washing Machine bay on SW) */}
       <mesh castShadow receiveShadow position={[1.3, counterH / 2, depth / 2 - 1.15]}>
         <boxGeometry args={[width - 3.0, counterH, counterD]} />
-        <meshStandardMaterial color="#3c4045" roughness={0.5} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
       <mesh receiveShadow position={[1.3, counterH + 0.08, depth / 2 - 1.15]}>
         <boxGeometry args={[width - 2.9, 0.16, counterD + 0.1]} />
@@ -711,17 +711,18 @@ export function BalconyDetails({ width, depth }) {
   );
 }
 
-export function FalseCeiling({ width, depth, wallHeight }) {
+export function FalseCeiling({ width, depth, wallHeight, isLightOn = true, isNight = false }) {
   const y = wallHeight - 0.25;
   const border = Math.min(1.2, width * 0.18, depth * 0.18);
   const innerW = Math.max(1, width - border * 2);
   const innerD = Math.max(1, depth - border * 2);
   const ceilingColor = "#f5f1ea";
+  const ledIntensity = isLightOn ? (isNight ? 2.2 : 1.4) : 0;
+  const ledColor = isLightOn ? "#fff3d6" : "#52525b";
 
   return (
     <group position={[0, y, 0]}>
       {/* Perimeter Tray False Ceiling (keeps center open for cutaway visibility) */}
-      {/* North & South Strips */}
       <mesh receiveShadow position={[0, 0, -depth / 2 + border / 2]}>
         <boxGeometry args={[width, 0.22, border]} />
         <meshStandardMaterial color={ceilingColor} roughness={0.6} />
@@ -730,7 +731,6 @@ export function FalseCeiling({ width, depth, wallHeight }) {
         <boxGeometry args={[width, 0.22, border]} />
         <meshStandardMaterial color={ceilingColor} roughness={0.6} />
       </mesh>
-      {/* West & East Strips */}
       <mesh receiveShadow position={[-width / 2 + border / 2, 0, 0]}>
         <boxGeometry args={[border, 0.22, innerD]} />
         <meshStandardMaterial color={ceilingColor} roughness={0.6} />
@@ -743,19 +743,19 @@ export function FalseCeiling({ width, depth, wallHeight }) {
       {/* Warm LED Profile Light Strips along Inner Cove Edge */}
       <mesh position={[0, -0.06, -innerD / 2]}>
         <boxGeometry args={[innerW, 0.08, 0.08]} />
-        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+        <meshStandardMaterial color={ledColor} emissive="#ffcf70" emissiveIntensity={ledIntensity} />
       </mesh>
       <mesh position={[0, -0.06, innerD / 2]}>
         <boxGeometry args={[innerW, 0.08, 0.08]} />
-        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+        <meshStandardMaterial color={ledColor} emissive="#ffcf70" emissiveIntensity={ledIntensity} />
       </mesh>
       <mesh position={[-innerW / 2, -0.06, 0]}>
         <boxGeometry args={[0.08, 0.08, innerD]} />
-        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+        <meshStandardMaterial color={ledColor} emissive="#ffcf70" emissiveIntensity={ledIntensity} />
       </mesh>
       <mesh position={[innerW / 2, -0.06, 0]}>
         <boxGeometry args={[0.08, 0.08, innerD]} />
-        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.5} />
+        <meshStandardMaterial color={ledColor} emissive="#ffcf70" emissiveIntensity={ledIntensity} />
       </mesh>
 
       {/* Recessed Corner Downlights */}
@@ -767,20 +767,57 @@ export function FalseCeiling({ width, depth, wallHeight }) {
       ].map(([lx, lz], idx) => (
         <mesh key={`spot-${idx}`} position={[lx, -0.12, lz]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.14, 0.14, 0.04, 12]} />
-          <meshStandardMaterial color="#fff7e6" emissive="#ffd580" emissiveIntensity={1.4} />
+          <meshStandardMaterial color={ledColor} emissive="#ffd580" emissiveIntensity={ledIntensity} />
         </mesh>
       ))}
+
+      {/* Active Warm Room Point Light in Night Mode */}
+      {isLightOn && isNight && (
+        <pointLight position={[0, -1.2, 0]} color="#ffd580" intensity={16} distance={18} decay={2} />
+      )}
     </group>
   );
 }
 
-function ElectricalPlate({ position, rotation = [0, 0, 0], type = "outlet" }) {
+function ElectricalPlate({
+  position,
+  rotation = [0, 0, 0],
+  type = "outlet",
+  isLightOn = true,
+  onToggleLight
+}) {
   const isSwitch = type === "switch";
   const plateW = isSwitch ? 0.55 : 0.42;
   const plateH = isSwitch ? 0.38 : 0.34;
 
   return (
-    <group position={position} rotation={rotation}>
+    <group
+      position={position}
+      rotation={rotation}
+      onClick={
+        isSwitch && onToggleLight
+          ? (e) => {
+              e.stopPropagation();
+              onToggleLight();
+            }
+          : undefined
+      }
+      onPointerOver={
+        isSwitch && onToggleLight
+          ? (e) => {
+              e.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }
+          : undefined
+      }
+      onPointerOut={
+        isSwitch && onToggleLight
+          ? () => {
+              document.body.style.cursor = "auto";
+            }
+          : undefined
+      }
+    >
       {/* Faceplate */}
       <mesh>
         <boxGeometry args={[plateW, plateH, 0.05]} />
@@ -792,13 +829,17 @@ function ElectricalPlate({ position, rotation = [0, 0, 0], type = "outlet" }) {
           {[-0.14, 0, 0.14].map((sx, idx) => (
             <mesh key={idx} position={[sx, 0, 0.03]}>
               <boxGeometry args={[0.08, 0.18, 0.03]} />
-              <meshStandardMaterial color="#cbd5e1" roughness={0.4} />
+              <meshStandardMaterial color={isLightOn ? "#cbd5e1" : "#64748b"} roughness={0.4} />
             </mesh>
           ))}
-          {/* Subtle Power Indicator LED */}
+          {/* Indicator LED (Green when ON, Red/Dim when OFF) */}
           <mesh position={[0.21, 0.11, 0.03]}>
-            <boxGeometry args={[0.03, 0.03, 0.02]} />
-            <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.2} />
+            <boxGeometry args={[0.04, 0.04, 0.02]} />
+            <meshStandardMaterial
+              color={isLightOn ? "#22c55e" : "#ef4444"}
+              emissive={isLightOn ? "#22c55e" : "#ef4444"}
+              emissiveIntensity={isLightOn ? 1.5 : 0.5}
+            />
           </mesh>
         </>
       ) : (
@@ -818,8 +859,9 @@ function ElectricalPlate({ position, rotation = [0, 0, 0], type = "outlet" }) {
   );
 }
 
-export function RoomElectrical({ roomKey, width, depth }) {
+export function RoomElectrical({ roomKey, width, depth, isLightOn = true, onToggleLight }) {
   const wallIn = 0.24;
+  const handleToggle = onToggleLight ? () => onToggleLight(roomKey) : undefined;
 
   switch (roomKey) {
     case "hall":
@@ -827,13 +869,12 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[width / 2 - 2.2, 4.2, depth / 2 - wallIn]}
             rotation={[0, Math.PI, 0]}
           />
-          <ElectricalPlate
-            type="outlet"
-            position={[-2.0, 2.2, -depth / 2 + wallIn]}
-          />
+          <ElectricalPlate type="outlet" position={[-2.0, 2.2, -depth / 2 + wallIn]} />
           <ElectricalPlate
             type="outlet"
             position={[-width / 2 + wallIn, 1.6, 5.5]}
@@ -846,13 +887,12 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[width / 2 - wallIn, 4.2, 3.0]}
             rotation={[0, -Math.PI / 2, 0]}
           />
-          <ElectricalPlate
-            type="outlet"
-            position={[0, 1.6, -depth / 2 + wallIn]}
-          />
+          <ElectricalPlate type="outlet" position={[0, 1.6, -depth / 2 + wallIn]} />
         </group>
       );
     case "kitchen":
@@ -860,6 +900,8 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[-width / 2 + 0.5, 4.2, -depth / 2 + wallIn]}
           />
           <ElectricalPlate
@@ -889,6 +931,8 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[width / 2 - 0.6, 4.2, depth / 2 - wallIn]}
             rotation={[0, Math.PI, 0]}
           />
@@ -914,6 +958,8 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[-width / 2 + wallIn, 4.2, 3.2]}
             rotation={[0, Math.PI / 2, 0]}
           />
@@ -940,6 +986,8 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[0, 4.2, depth / 2 - wallIn]}
             rotation={[0, Math.PI, 0]}
           />
@@ -959,6 +1007,8 @@ export function RoomElectrical({ roomKey, width, depth }) {
         <group>
           <ElectricalPlate
             type="switch"
+            isLightOn={isLightOn}
+            onToggleLight={handleToggle}
             position={[width / 2 - 0.6, 4.2, -depth / 2 + wallIn]}
           />
         </group>

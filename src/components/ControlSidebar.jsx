@@ -1,4 +1,27 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
+
+const WALL_SWATCHES = [
+  { label: "Warm Cream", color: "#efeae1" },
+  { label: "Soft Greige", color: "#d8d0c5" },
+  { label: "Sage Mist", color: "#d4dfd4" },
+  { label: "Sky Slate", color: "#cfd9e3" },
+  { label: "Terracotta", color: "#e3c5b7" }
+];
+
+const FLOOR_PRESETS = [
+  { label: "Cream Marble", color: "#e8dfd5", roughness: 0.25 },
+  { label: "Warm Wood", color: "#b88b5a", roughness: 0.55 },
+  { label: "Dark Slate", color: "#3a3d40", roughness: 0.7 },
+  { label: "Light Tile", color: "#dcd7cf", roughness: 0.35 }
+];
+
+const CABINET_SWATCHES = [
+  { label: "Charcoal", color: "#3c4045" },
+  { label: "Walnut", color: "#6e4b32" },
+  { label: "Sage", color: "#526658" },
+  { label: "Navy", color: "#2c3e55" },
+  { label: "Off-White", color: "#e5e0d6" }
+];
 
 export default function ControlSidebar({
   config,
@@ -11,6 +34,10 @@ export default function ControlSidebar({
   setShowFrontElevation,
   showCeiling,
   setShowCeiling,
+  timeOfDay,
+  setTimeOfDay,
+  walkMode,
+  setWalkMode,
   focusedRoom,
   setFocusedRoom,
   autoRotate,
@@ -21,20 +48,39 @@ export default function ControlSidebar({
   onDeleteFurniture,
   onSave,
   onReset,
+  onScreenshot,
+  onExportJson,
+  onImportJson,
   hasUnsavedChanges,
   lastSavedAt
 }) {
   const [selectedRoom, setSelectedRoom] = useState("hall");
   const [newItemType, setNewItemType] = useState("sofa");
+  const [showEstimator, setShowEstimator] = useState(false);
+  const fileInputRef = useRef(null);
 
-  const updateRoomSize = (dimension, value) => {
+  const updateRoomField = (field, value) => {
     setConfig((prev) => ({
       ...prev,
       rooms: {
         ...prev.rooms,
         [selectedRoom]: {
           ...prev.rooms[selectedRoom],
-          [dimension]: Number(value)
+          [field]: value
+        }
+      }
+    }));
+  };
+
+  const applyFloorPreset = (preset) => {
+    setConfig((prev) => ({
+      ...prev,
+      rooms: {
+        ...prev.rooms,
+        [selectedRoom]: {
+          ...prev.rooms[selectedRoom],
+          floorColor: preset.color,
+          floorRoughness: preset.roughness
         }
       }
     }));
@@ -76,23 +122,37 @@ export default function ControlSidebar({
   const currentRoom = config.rooms[selectedRoom];
   const selectedItem = config.furniture.find((f) => f.id === selectedFurnitureId);
 
+  // Live Area & Material Estimates
+  const roomStats = Object.entries(config.rooms).map(([key, r]) => {
+    const area = r.width * r.depth;
+    const isBalcony = key === "masterBalcony" || key === "bed2Balcony";
+    const wallArea = isBalcony ? 0 : Math.round(2 * (r.width + r.depth) * config.wallHeight * 0.85);
+    return { key, name: r.name, area, wallArea, isBalcony };
+  });
+  const totalArea = roomStats.reduce((sum, r) => sum + r.area, 0);
+  const indoorArea = roomStats.filter((r) => !r.isBalcony).reduce((sum, r) => sum + r.area, 0);
+  const tileWithWastage = Math.ceil(totalArea * 1.1);
+  const totalPaintSqFt = roomStats.reduce((sum, r) => sum + r.wallArea, 0);
+  const paintLiters = Math.ceil((totalPaintSqFt * 2) / 110);
+
   return (
     <aside
       style={{
-        width: "320px",
-        minWidth: "320px",
+        width: "330px",
+        minWidth: "330px",
         flexShrink: 0,
         height: "100%",
-        padding: "20px",
+        padding: "18px",
         background: "#0d1117",
         color: "#fff",
         borderRight: "1px solid #30363d",
         overflowY: "auto"
       }}
     >
-      <h2 style={{ marginTop: 0, marginBottom: "10px" }}>3D Floor Plan Customizer</h2>
+      <h2 style={{ marginTop: 0, marginBottom: "10px", fontSize: "19px" }}>3D Floor Plan Customizer</h2>
 
-      <div style={{ display: "flex", gap: "6px", marginBottom: "12px" }}>
+      {/* Mode Switcher */}
+      <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
         <button
           onClick={() => setMode("view")}
           style={{
@@ -125,13 +185,14 @@ export default function ControlSidebar({
         </button>
       </div>
 
-      <div style={{ marginBottom: "16px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
+      {/* Save & Reset */}
+      <div style={{ marginBottom: "12px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
         <div style={{ display: "flex", gap: "8px", marginBottom: "6px" }}>
           <button
             onClick={onSave}
             style={{
               flex: 2,
-              padding: "9px 10px",
+              padding: "8px 10px",
               background: hasUnsavedChanges ? "#238636" : "#1f6feb",
               color: "#fff",
               fontWeight: "bold",
@@ -147,7 +208,7 @@ export default function ControlSidebar({
             title="Reset to default floor plan"
             style={{
               flex: 1,
-              padding: "9px 8px",
+              padding: "8px",
               background: "#21262d",
               color: "#c9d1d9",
               border: "1px solid #30363d",
@@ -163,28 +224,53 @@ export default function ControlSidebar({
         </div>
       </div>
 
-      <label style={{ display: "block", marginBottom: "8px" }}>
-        <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Show Room Labels
-      </label>
+      {/* Lighting, Walk-Through & Toggles */}
+      <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
+        <button
+          onClick={() => setTimeOfDay(timeOfDay === "day" ? "night" : "day")}
+          style={{
+            flex: 1,
+            padding: "7px",
+            background: timeOfDay === "night" ? "#312e81" : "#21262d",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer",
+            fontSize: "13px"
+          }}
+        >
+          {timeOfDay === "night" ? "🌙 Night Mode" : "☀️ Day Mode"}
+        </button>
+        <button
+          onClick={() => setWalkMode((prev) => !prev)}
+          style={{
+            flex: 1,
+            padding: "7px",
+            background: walkMode ? "#0d9488" : "#21262d",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer",
+            fontSize: "13px"
+          }}
+        >
+          {walkMode ? "Exit Walk" : "🚶 Walk-Through"}
+        </button>
+      </div>
 
-      <label style={{ display: "block", marginBottom: "8px" }}>
-        <input
-          type="checkbox"
-          checked={showFrontElevation}
-          onChange={(e) => setShowFrontElevation(e.target.checked)}
-        />{" "}
-        Show Front Elevation
-      </label>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", marginBottom: "12px", fontSize: "13px" }}>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Labels
+        </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showCeiling} onChange={(e) => setShowCeiling(e.target.checked)} /> False Ceiling
+        </label>
+        <label style={{ cursor: "pointer", gridColumn: "1 / -1" }}>
+          <input type="checkbox" checked={showFrontElevation} onChange={(e) => setShowFrontElevation(e.target.checked)} /> Show Front Elevation
+        </label>
+      </div>
 
-      <label style={{ display: "block", marginBottom: "12px" }}>
-        <input
-          type="checkbox"
-          checked={showCeiling}
-          onChange={(e) => setShowCeiling(e.target.checked)}
-        />{" "}
-        Show False Ceiling
-      </label>
-
+      {/* 360 Room Camera */}
       <div style={{ marginBottom: "14px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
         <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "bold" }}>
           360° Room View:
@@ -192,7 +278,10 @@ export default function ControlSidebar({
         <div style={{ display: "flex", gap: "6px" }}>
           <select
             value={focusedRoom}
-            onChange={(e) => setFocusedRoom(e.target.value)}
+            onChange={(e) => {
+              setWalkMode(false);
+              setFocusedRoom(e.target.value);
+            }}
             style={{
               flex: 1,
               padding: "6px 8px",
@@ -225,14 +314,17 @@ export default function ControlSidebar({
         </div>
       </div>
 
-      <label style={{ display: "block", marginBottom: "6px" }}>Select Room to Edit:</label>
+      {/* Room Dimensions & Materials */}
+      <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "bold" }}>
+        Edit Room & Materials:
+      </label>
       <select
         value={selectedRoom}
         onChange={(e) => setSelectedRoom(e.target.value)}
         style={{
           width: "100%",
           padding: "8px",
-          marginBottom: "16px",
+          marginBottom: "10px",
           background: "#161b22",
           color: "#fff",
           border: "1px solid #30363d",
@@ -244,30 +336,110 @@ export default function ControlSidebar({
         ))}
       </select>
 
-      <div style={{ marginBottom: "16px" }}>
+      <div style={{ marginBottom: "12px", fontSize: "13px" }}>
         <label>Width: {currentRoom.width} ft</label>
         <input
           type="range" min="4" max="30" value={currentRoom.width}
-          onChange={(e) => updateRoomSize("width", e.target.value)}
+          onChange={(e) => updateRoomField("width", Number(e.target.value))}
           style={{ width: "100%" }}
         />
         <label>Depth: {currentRoom.depth} ft</label>
         <input
           type="range" min="4" max="30" value={currentRoom.depth}
-          onChange={(e) => updateRoomSize("depth", e.target.value)}
+          onChange={(e) => updateRoomField("depth", Number(e.target.value))}
           style={{ width: "100%" }}
         />
+
+        {/* Wall Paint Picker */}
+        <div style={{ marginTop: "8px" }}>
+          <div style={{ marginBottom: "4px", color: "#c9d1d9" }}>Wall Paint:</div>
+          <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            {WALL_SWATCHES.map((s) => (
+              <button
+                key={s.color}
+                title={s.label}
+                onClick={() => updateRoomField("wallColor", s.color)}
+                style={{
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "50%",
+                  background: s.color,
+                  border: (currentRoom.wallColor || "#efeae1") === s.color ? "2px solid #f2b84b" : "1px solid #4b5563",
+                  cursor: "pointer"
+                }}
+              />
+            ))}
+            <input
+              type="color"
+              value={currentRoom.wallColor || "#efeae1"}
+              onChange={(e) => updateRoomField("wallColor", e.target.value)}
+              style={{ width: "28px", height: "22px", border: "none", background: "transparent", cursor: "pointer" }}
+            />
+          </div>
+        </div>
+
+        {/* Floor Finish Picker */}
+        <div style={{ marginTop: "8px" }}>
+          <div style={{ marginBottom: "4px", color: "#c9d1d9" }}>Floor Finish:</div>
+          <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            {FLOOR_PRESETS.map((p) => (
+              <button
+                key={p.label}
+                title={p.label}
+                onClick={() => applyFloorPreset(p)}
+                style={{
+                  width: "22px",
+                  height: "22px",
+                  borderRadius: "4px",
+                  background: p.color,
+                  border: currentRoom.floorColor === p.color ? "2px solid #f2b84b" : "1px solid #4b5563",
+                  cursor: "pointer"
+                }}
+              />
+            ))}
+            <input
+              type="color"
+              value={currentRoom.floorColor}
+              onChange={(e) => updateRoomField("floorColor", e.target.value)}
+              style={{ width: "28px", height: "22px", border: "none", background: "transparent", cursor: "pointer" }}
+            />
+          </div>
+        </div>
+
+        {/* Kitchen Cabinet Picker */}
+        {selectedRoom === "kitchen" && (
+          <div style={{ marginTop: "8px" }}>
+            <div style={{ marginBottom: "4px", color: "#c9d1d9" }}>Kitchen Cabinets:</div>
+            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+              {CABINET_SWATCHES.map((c) => (
+                <button
+                  key={c.color}
+                  title={c.label}
+                  onClick={() => setConfig((prev) => ({ ...prev, kitchenCabinetColor: c.color }))}
+                  style={{
+                    width: "22px",
+                    height: "22px",
+                    borderRadius: "4px",
+                    background: c.color,
+                    border: (config.kitchenCabinetColor || "#3c4045") === c.color ? "2px solid #f2b84b" : "1px solid #4b5563",
+                    cursor: "pointer"
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      <hr style={{ borderColor: "#30363d", margin: "16px 0" }} />
-      <h3>Add Interior Furniture</h3>
+      <hr style={{ borderColor: "#30363d", margin: "12px 0" }} />
+      <h3 style={{ margin: "0 0 8px", fontSize: "15px" }}>Add Interior Furniture</h3>
       <select
         value={newItemType}
         onChange={(e) => setNewItemType(e.target.value)}
         style={{
           width: "100%",
-          padding: "8px",
-          marginBottom: "10px",
+          padding: "7px",
+          marginBottom: "8px",
           background: "#161b22",
           color: "#fff",
           border: "1px solid #30363d",
@@ -284,41 +456,103 @@ export default function ControlSidebar({
       </select>
       <button
         onClick={addFurniture}
-        style={{ width: "100%", padding: "10px", background: "#f2b84b", color: "#000", fontWeight: "bold", border: "none", cursor: "pointer" }}
+        style={{ width: "100%", padding: "9px", background: "#f2b84b", color: "#000", fontWeight: "bold", border: "none", borderRadius: "4px", cursor: "pointer" }}
       >
         + Place in {currentRoom.name}
       </button>
 
-      <hr style={{ borderColor: "#30363d", margin: "16px 0" }} />
-      <h3>Selected Furniture</h3>
+      {/* Selected Furniture */}
+      <hr style={{ borderColor: "#30363d", margin: "12px 0" }} />
+      <h3 style={{ margin: "0 0 8px", fontSize: "15px" }}>Selected Furniture</h3>
       {selectedItem ? (
-        <div style={{ background: "#161b22", padding: "12px", borderRadius: "6px", border: "1px solid #30363d" }}>
-          <div style={{ fontWeight: "bold", textTransform: "capitalize", marginBottom: "6px" }}>
+        <div style={{ background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
+          <div style={{ fontWeight: "bold", textTransform: "capitalize", marginBottom: "4px", fontSize: "13px" }}>
             {selectedItem.type} ({selectedItem.id})
           </div>
-          <div style={{ fontSize: "13px", color: "#8b949e", marginBottom: "10px" }}>
+          <div style={{ fontSize: "12px", color: "#8b949e", marginBottom: "8px" }}>
             Position: X {selectedItem.x} ft, Z {selectedItem.z} ft
           </div>
           <div style={{ display: "flex", gap: "8px" }}>
             <button
               onClick={() => onRotateFurniture(selectedItem.id)}
-              style={{ flex: 1, padding: "8px", background: "#238636", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+              style={{ flex: 1, padding: "7px", background: "#238636", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
             >
               Rotate 45°
             </button>
             <button
               onClick={() => onDeleteFurniture(selectedItem.id)}
-              style={{ flex: 1, padding: "8px", background: "#da3633", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+              style={{ flex: 1, padding: "7px", background: "#da3633", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
             >
               Delete
             </button>
           </div>
         </div>
       ) : (
-        <p style={{ fontSize: "13px", color: "#8b949e", margin: 0 }}>
+        <p style={{ fontSize: "12px", color: "#8b949e", margin: 0 }}>
           Click and drag any furniture item in the 3D view to reposition it.
         </p>
       )}
+
+      {/* Area & Material Estimator */}
+      <hr style={{ borderColor: "#30363d", margin: "12px 0" }} />
+      <div style={{ background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontWeight: "bold", fontSize: "13px" }}>Area & Material Estimator</span>
+          <button
+            onClick={() => setShowEstimator((prev) => !prev)}
+            style={{ background: "transparent", color: "#58a6ff", border: "none", cursor: "pointer", fontSize: "12px" }}
+          >
+            {showEstimator ? "Hide" : "Details"}
+          </button>
+        </div>
+        <div style={{ fontSize: "12px", color: "#c9d1d9", marginTop: "6px", lineHeight: 1.5 }}>
+          <div>Built-up: <strong>{totalArea} sq.ft</strong> (Indoor {indoorArea} sq.ft)</div>
+          <div>Tiles (+10%): <strong>{tileWithWastage} sq.ft</strong> · Paint: <strong>{paintLiters} L</strong></div>
+        </div>
+        {showEstimator && (
+          <div style={{ marginTop: "8px", borderTop: "1px solid #30363d", paddingTop: "6px", fontSize: "11px", color: "#8b949e" }}>
+            {roomStats.map((r) => (
+              <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                <span>{r.name}</span>
+                <span>{r.area} sq.ft</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Screenshot & Export / Import */}
+      <div style={{ display: "flex", gap: "6px", marginTop: "12px" }}>
+        <button
+          onClick={onScreenshot}
+          style={{ flex: 1, padding: "7px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+        >
+          📸 PNG
+        </button>
+        <button
+          onClick={onExportJson}
+          style={{ flex: 1, padding: "7px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+        >
+          ⬇ JSON
+        </button>
+        <button
+          onClick={() => fileInputRef.current?.click()}
+          style={{ flex: 1, padding: "7px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+        >
+          ⬆ Import
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) onImportJson(file);
+            e.target.value = "";
+          }}
+        />
+      </div>
     </aside>
   );
 }

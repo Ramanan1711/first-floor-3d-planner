@@ -2,6 +2,7 @@ import React, { useState, useCallback } from "react";
 import { initialHouseConfig } from "./data/houseConfig";
 import HouseScene from "./components/HouseScene";
 import ControlSidebar from "./components/ControlSidebar";
+import MiniMap from "./components/MiniMap";
 
 const STORAGE_KEY = "dream-house-floor-plan-v1";
 
@@ -25,8 +26,13 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [showFrontElevation, setShowFrontElevation] = useState(true);
   const [showCeiling, setShowCeiling] = useState(true);
+  const [timeOfDay, setTimeOfDay] = useState("day");
+  const [walkMode, setWalkMode] = useState(false);
+  const [roomLights, setRoomLights] = useState({});
   const [focusedRoom, setFocusedRoom] = useState("all");
   const [autoRotate, setAutoRotate] = useState(false);
+  const [showMiniMap, setShowMiniMap] = useState(true);
+  const [cameraPose, setCameraPose] = useState({ x: 6, z: 42, yaw: 0 });
   const [selectedFurnitureId, setSelectedFurnitureId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(() => {
@@ -59,9 +65,56 @@ export default function App() {
       // Ignore storage errors
     }
     setConfig(initialHouseConfig);
+    setRoomLights({});
     setSelectedFurnitureId(null);
     setHasUnsavedChanges(false);
     setLastSavedAt("Reset to default layout");
+  }, []);
+
+  const handleToggleLight = useCallback((roomKey) => {
+    setRoomLights((prev) => ({
+      ...prev,
+      [roomKey]: !(prev[roomKey] ?? true)
+    }));
+  }, []);
+
+  const handleScreenshot = useCallback(() => {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) return;
+    const link = document.createElement("a");
+    link.download = `dream-house-${focusedRoom}-${timeOfDay}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }, [focusedRoom, timeOfDay]);
+
+  const handleExportJson = useCallback(() => {
+    const payload = JSON.stringify({ config, roomLights }, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = "dream-house-plan.json";
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [config, roomLights]);
+
+  const handleImportJson = useCallback((file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const nextConfig = parsed.config || parsed;
+        if (nextConfig?.rooms && Array.isArray(nextConfig?.furniture)) {
+          setConfig(nextConfig);
+          if (parsed.roomLights) setRoomLights(parsed.roomLights);
+          setHasUnsavedChanges(true);
+          setLastSavedAt("Imported layout (click Save to keep)");
+        }
+      } catch {
+        setLastSavedAt("Invalid JSON file");
+      }
+    };
+    reader.readAsText(file);
   }, []);
 
   const handleMoveFurniture = useCallback(
@@ -111,8 +164,10 @@ export default function App() {
             left: "16px",
             zIndex: 10,
             display: "flex",
+            flexWrap: "wrap",
             alignItems: "center",
-            gap: "12px",
+            gap: "10px",
+            maxWidth: "calc(100vw - 32px)",
             padding: "10px 14px",
             background: "rgba(13, 17, 23, 0.88)",
             backdropFilter: "blur(8px)",
@@ -143,7 +198,10 @@ export default function App() {
           </label>
           <select
             value={focusedRoom}
-            onChange={(e) => setFocusedRoom(e.target.value)}
+            onChange={(e) => {
+              setWalkMode(false);
+              setFocusedRoom(e.target.value);
+            }}
             style={{
               padding: "5px 8px",
               background: "#161b22",
@@ -175,6 +233,48 @@ export default function App() {
             {autoRotate ? "Stop 360°" : "Auto 360°"}
           </button>
           <button
+            onClick={() => setTimeOfDay((prev) => (prev === "day" ? "night" : "day"))}
+            style={{
+              padding: "6px 10px",
+              background: timeOfDay === "night" ? "#312e81" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {timeOfDay === "night" ? "🌙 Night" : "☀️ Day"}
+          </button>
+          <button
+            onClick={() => setWalkMode((prev) => !prev)}
+            style={{
+              padding: "6px 10px",
+              background: walkMode ? "#0d9488" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {walkMode ? "Exit Walk" : "🚶 Walk"}
+          </button>
+          <button
+            onClick={handleScreenshot}
+            style={{
+              padding: "6px 10px",
+              background: "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            📸 PNG
+          </button>
+          <button
             onClick={() => setMode("edit")}
             style={{
               padding: "6px 12px",
@@ -201,6 +301,10 @@ export default function App() {
           setShowFrontElevation={setShowFrontElevation}
           showCeiling={showCeiling}
           setShowCeiling={setShowCeiling}
+          timeOfDay={timeOfDay}
+          setTimeOfDay={setTimeOfDay}
+          walkMode={walkMode}
+          setWalkMode={setWalkMode}
           focusedRoom={focusedRoom}
           setFocusedRoom={setFocusedRoom}
           autoRotate={autoRotate}
@@ -211,10 +315,14 @@ export default function App() {
           onDeleteFurniture={handleDeleteFurniture}
           onSave={handleSave}
           onReset={handleReset}
+          onScreenshot={handleScreenshot}
+          onExportJson={handleExportJson}
+          onImportJson={handleImportJson}
           hasUnsavedChanges={hasUnsavedChanges}
           lastSavedAt={lastSavedAt}
         />
       )}
+
       <main style={{ flex: 1, minWidth: 0, height: "100%", position: "relative" }}>
         <HouseScene
           config={config}
@@ -222,11 +330,49 @@ export default function App() {
           showLabels={showLabels}
           showFrontElevation={showFrontElevation}
           showCeiling={showCeiling}
+          timeOfDay={timeOfDay}
+          walkMode={walkMode}
+          roomLights={roomLights}
+          onToggleLight={handleToggleLight}
           focusedRoom={focusedRoom}
           autoRotate={autoRotate}
+          onCameraMove={setCameraPose}
           selectedFurnitureId={isViewMode ? null : selectedFurnitureId}
           onSelectFurniture={isViewMode ? () => {} : setSelectedFurnitureId}
           onMoveFurniture={handleMoveFurniture}
+        />
+
+        {walkMode && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: "16px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 10,
+              padding: "8px 14px",
+              background: "rgba(13, 17, 23, 0.85)",
+              color: "#e2e8f0",
+              border: "1px solid #30363d",
+              borderRadius: "20px",
+              fontSize: "12px",
+              pointerEvents: "none"
+            }}
+          >
+            WASD / Arrow Keys to Walk · Drag to Look Around · Shift to Sprint
+          </div>
+        )}
+
+        <MiniMap
+          rooms={config.rooms}
+          focusedRoom={focusedRoom}
+          onSelectRoom={(key) => {
+            setWalkMode(false);
+            setFocusedRoom(key);
+          }}
+          cameraPose={cameraPose}
+          visible={showMiniMap}
+          onToggleVisible={() => setShowMiniMap((prev) => !prev)}
         />
       </main>
     </div>

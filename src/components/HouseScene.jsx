@@ -16,7 +16,8 @@ import {
   KitchenDetails,
   BathroomDetails,
   BalconyDetails,
-  FalseCeiling
+  FalseCeiling,
+  RoomElectrical
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -37,6 +38,7 @@ function WallWithOpenings({
   wallHeight,
   wallThickness = 0.4,
   openings = [],
+  wallColor = "#efeae1",
   position = [0, 0, 0],
   rotation = [0, 0, 0]
 }) {
@@ -56,6 +58,7 @@ function WallWithOpenings({
           key={`seg-${idx}`}
           position={[cursor + segLen / 2, wallHeight / 2, 0]}
           size={[segLen, wallHeight, wallThickness]}
+          color={wallColor}
         />
       );
     }
@@ -68,6 +71,7 @@ function WallWithOpenings({
           key={`sill-${idx}`}
           position={[op.offset, sillH / 2, 0]}
           size={[op.width, sillH, wallThickness]}
+          color={wallColor}
         />
       );
     }
@@ -78,6 +82,7 @@ function WallWithOpenings({
           key={`lintel-${idx}`}
           position={[op.offset, topEdge + lintelH / 2, 0]}
           size={[op.width, lintelH, wallThickness]}
+          color={wallColor}
         />
       );
     }
@@ -131,6 +136,7 @@ function WallWithOpenings({
         key="seg-tail"
         position={[cursor + tailLen / 2, wallHeight / 2, 0]}
         size={[tailLen, wallHeight, wallThickness]}
+        color={wallColor}
       />
     );
   }
@@ -149,6 +155,7 @@ function WallWithDoorway({
   doorOffset = 0,
   doorWidth = 2.8,
   doorHeight = 7.2,
+  wallColor = "#efeae1",
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   doorColor = "#8f6a4a",
@@ -169,18 +176,21 @@ function WallWithDoorway({
         <WallSegment
           position={[-halfWall + leftLen / 2, wallHeight / 2, 0]}
           size={[leftLen, wallHeight, wallThickness]}
+          color={wallColor}
         />
       )}
       {rightLen > 0.05 && (
         <WallSegment
           position={[doorRight + rightLen / 2, wallHeight / 2, 0]}
           size={[rightLen, wallHeight, wallThickness]}
+          color={wallColor}
         />
       )}
       {lintelH > 0.05 && (
         <WallSegment
           position={[doorOffset, doorHeight + lintelH / 2, 0]}
           size={[doorWidth, lintelH, wallThickness]}
+          color={wallColor}
         />
       )}
       {showDoor && (
@@ -197,8 +207,18 @@ function WallWithDoorway({
   );
 }
 
-function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
-  const { name, width, depth, x, z, floorColor } = room;
+function RoomBox({
+  roomKey,
+  room,
+  wallHeight,
+  showLabels,
+  showCeiling,
+  isLightOn,
+  isNight,
+  onToggleLight,
+  cabinetColor
+}) {
+  const { name, width, depth, x, z, floorColor, wallColor = "#efeae1", floorRoughness } = room;
   const wallT = 0.4;
   const isBalcony = roomKey === "masterBalcony" || roomKey === "bed2Balcony";
   const isHall = roomKey === "hall";
@@ -207,13 +227,14 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
   const isStaircase = roomKey === "staircase";
   const isMaster = roomKey === "masterBedroom";
   const isBed2 = roomKey === "bedroom2";
+  const computedRoughness = floorRoughness ?? (isHall || isDining ? 0.25 : 0.5);
 
   return (
     <group position={[x, 0, z]}>
       {/* Floor Slab */}
       <mesh receiveShadow position={[0, 0, 0]}>
         <boxGeometry args={[width, 0.3, depth]} />
-        <meshStandardMaterial color={floorColor} roughness={isHall || isDining ? 0.25 : 0.5} />
+        <meshStandardMaterial color={floorColor} roughness={computedRoughness} />
       </mesh>
 
       {/* Perimeter Walls (tailored per room for doorways, windows & open-plan flow) */}
@@ -221,6 +242,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
         <WallSegment
           position={[0, wallHeight / 2, -depth / 2]}
           size={[width, wallHeight, wallT]}
+          color={wallColor}
         />
       )}
 
@@ -230,6 +252,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={width}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
             { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 },
@@ -244,6 +267,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={width}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
             { type: "securityDoor", offset: -width / 2 + 2.6, width: 4.4, height: 7.4 },
@@ -258,6 +282,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={width}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           doorOffset={width / 2 - 2.4}
           doorWidth={2.8}
           hingeSide="right"
@@ -271,6 +296,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={width}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           doorOffset={width / 2 - 2.2}
           doorWidth={2.8}
           hingeSide="right"
@@ -284,6 +310,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
         <WallSegment
           position={[0, wallHeight / 2, -depth / 2]}
           size={[width, wallHeight, wallT]}
+          color={wallColor}
         />
       )}
 
@@ -292,6 +319,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
         <WallSegment
           position={[-width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
+          color={wallColor}
         />
       )}
 
@@ -300,6 +328,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={depth}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
@@ -313,6 +342,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={depth}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
@@ -326,6 +356,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={depth}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
@@ -339,6 +370,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
         <WallSegment
           position={[width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
+          color={wallColor}
         />
       )}
 
@@ -347,6 +379,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={depth}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
@@ -360,6 +393,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
           wallLength={depth}
           wallHeight={wallHeight}
           wallThickness={wallT}
+          wallColor={wallColor}
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
@@ -421,7 +455,22 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
         </>
       )}
 
-      {isKitchen && <KitchenDetails width={width} depth={depth} />}
+      {isKitchen && (
+        <>
+          <KitchenDetails width={width} depth={depth} cabinetColor={cabinetColor} />
+          {/* Closed South Front Wall with Window matching Front Elevation */}
+          <WallWithOpenings
+            wallLength={width}
+            wallHeight={wallHeight}
+            wallThickness={wallT}
+            wallColor={wallColor}
+            position={[0, 0, depth / 2]}
+            openings={[
+              { type: "window", offset: 1.25, width: 5.2, height: 3.8, sillHeight: 3.3 }
+            ]}
+          />
+        </>
+      )}
 
       {isMaster && (
         <>
@@ -453,9 +502,26 @@ function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
       {roomKey === "bed2Bath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" />}
       {isBalcony && <BalconyDetails width={width} depth={depth} />}
 
+      {/* Electrical Switchboards & Plug Points */}
+      {!isBalcony && (
+        <RoomElectrical
+          roomKey={roomKey}
+          width={width}
+          depth={depth}
+          isLightOn={isLightOn}
+          onToggleLight={onToggleLight}
+        />
+      )}
+
       {/* False Ceiling with Warm LED Profile Light for all indoor rooms */}
       {showCeiling && !isBalcony && (
-        <FalseCeiling width={width} depth={depth} wallHeight={wallHeight} />
+        <FalseCeiling
+          width={width}
+          depth={depth}
+          wallHeight={wallHeight}
+          isLightOn={isLightOn}
+          isNight={isNight}
+        />
       )}
 
       {/* Dimension Label */}
@@ -541,12 +607,83 @@ const FULL_HOUSE_CAMERA = {
   target: new THREE.Vector3(0, FIRST_FLOOR_Y, 0)
 };
 
-function CameraRig({ config, focusedRoom, autoRotate }) {
+function WalkThroughControls({ onCameraMove }) {
+  const { camera, gl } = useThree();
+  const keys = useRef({});
+  const yaw = useRef(0);
+  const pitch = useRef(-0.08);
+  const isLooking = useRef(false);
+  const lastReport = useRef(0);
+
+  useEffect(() => {
+    camera.position.set(-2, FIRST_FLOOR_Y + 5.2, 12);
+    camera.quaternion.setFromEuler(new THREE.Euler(pitch.current, yaw.current, 0, "YXZ"));
+
+    const onKeyDown = (e) => {
+      keys.current[e.code] = true;
+    };
+    const onKeyUp = (e) => {
+      keys.current[e.code] = false;
+    };
+    const onPointerDown = () => {
+      isLooking.current = true;
+    };
+    const onPointerUp = () => {
+      isLooking.current = false;
+    };
+    const onPointerMove = (e) => {
+      if (!isLooking.current) return;
+      yaw.current -= e.movementX * 0.003;
+      pitch.current = Math.max(-1.1, Math.min(1.1, pitch.current - e.movementY * 0.003));
+      camera.quaternion.setFromEuler(new THREE.Euler(pitch.current, yaw.current, 0, "YXZ"));
+    };
+
+    const dom = gl.domElement;
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    dom.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointermove", onPointerMove);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      dom.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, [camera, gl]);
+
+  useFrame((state, delta) => {
+    const speed = (keys.current.ShiftLeft || keys.current.ShiftRight ? 12 : 6.5) * delta;
+    const forward = new THREE.Vector3(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
+    const right = new THREE.Vector3(Math.cos(yaw.current), 0, -Math.sin(yaw.current));
+
+    if (keys.current.KeyW || keys.current.ArrowUp) camera.position.addScaledVector(forward, speed);
+    if (keys.current.KeyS || keys.current.ArrowDown) camera.position.addScaledVector(forward, -speed);
+    if (keys.current.KeyA || keys.current.ArrowLeft) camera.position.addScaledVector(right, -speed);
+    if (keys.current.KeyD || keys.current.ArrowRight) camera.position.addScaledVector(right, speed);
+
+    const nextX = THREE.MathUtils.clamp(camera.position.x, -15, 14);
+    const nextZ = THREE.MathUtils.clamp(camera.position.z, -23, 27);
+    camera.position.set(nextX, FIRST_FLOOR_Y + 5.2, nextZ);
+
+    if (onCameraMove && state.clock.elapsedTime - lastReport.current > 0.1) {
+      lastReport.current = state.clock.elapsedTime;
+      onCameraMove({ x: camera.position.x, z: camera.position.z, yaw: -yaw.current });
+    }
+  });
+
+  return null;
+}
+
+function CameraRig({ config, focusedRoom, autoRotate, onCameraMove }) {
   const { camera } = useThree();
   const controlsRef = useRef(null);
   const desiredPos = useRef(FULL_HOUSE_CAMERA.position.clone());
   const desiredTarget = useRef(FULL_HOUSE_CAMERA.target.clone());
   const isTransitioning = useRef(false);
+  const lastReport = useRef(0);
 
   useEffect(() => {
     if (!focusedRoom || focusedRoom === "all") {
@@ -559,30 +696,37 @@ function CameraRig({ config, focusedRoom, autoRotate }) {
       const cy = FIRST_FLOOR_Y + 4.5;
       const cz = room.z;
       desiredTarget.current.set(cx, cy, cz);
-      // Place camera slightly offset inside/near the room center for true 360-degree panning
       const offset = Math.min(2.2, Math.min(room.width, room.depth) * 0.25);
       desiredPos.current.set(cx + offset, FIRST_FLOOR_Y + 5.6, cz + offset);
     }
     isTransitioning.current = true;
   }, [focusedRoom, config.rooms]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const controls = controlsRef.current;
-    if (!controls || !isTransitioning.current) return;
-
-    const alpha = 1 - Math.exp(-6 * delta);
-    camera.position.lerp(desiredPos.current, alpha);
-    controls.target.lerp(desiredTarget.current, alpha);
-    controls.update();
-
-    if (
-      camera.position.distanceTo(desiredPos.current) < 0.08 &&
-      controls.target.distanceTo(desiredTarget.current) < 0.08
-    ) {
-      camera.position.copy(desiredPos.current);
-      controls.target.copy(desiredTarget.current);
+    if (controls && isTransitioning.current) {
+      const alpha = 1 - Math.exp(-6 * delta);
+      camera.position.lerp(desiredPos.current, alpha);
+      controls.target.lerp(desiredTarget.current, alpha);
       controls.update();
-      isTransitioning.current = false;
+
+      if (
+        camera.position.distanceTo(desiredPos.current) < 0.08 &&
+        controls.target.distanceTo(desiredTarget.current) < 0.08
+      ) {
+        camera.position.copy(desiredPos.current);
+        controls.target.copy(desiredTarget.current);
+        controls.update();
+        isTransitioning.current = false;
+      }
+    }
+
+    if (onCameraMove && controls && state.clock.elapsedTime - lastReport.current > 0.12) {
+      lastReport.current = state.clock.elapsedTime;
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      const angle = Math.atan2(dir.x, -dir.z);
+      onCameraMove({ x: camera.position.x, z: camera.position.z, yaw: angle });
     }
   });
 
@@ -607,12 +751,18 @@ export default function HouseScene({
   showLabels,
   showFrontElevation,
   showCeiling,
+  timeOfDay = "day",
+  walkMode = false,
+  roomLights = {},
+  onToggleLight,
   focusedRoom = "all",
   autoRotate = false,
+  onCameraMove,
   selectedFurnitureId,
   onSelectFurniture,
   onMoveFurniture
 }) {
+  const isNight = timeOfDay === "night";
   const [draggingId, setDraggingId] = useState(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, z: 0 });
 
@@ -647,21 +797,23 @@ export default function HouseScene({
   return (
     <Canvas
       shadows
+      gl={{ preserveDrawingBuffer: true }}
       camera={{ position: [6, 46, 42], fov: 44 }}
-      style={{ background: "#171e28" }}
+      style={{ background: isNight ? "#070b12" : "#171e28" }}
       onPointerMissed={() => {
         if (!draggingId) onSelectFurniture(null);
       }}
     >
-      <ambientLight intensity={0.65} color="#fff7ed" />
+      <ambientLight intensity={isNight ? 0.2 : 0.7} color={isNight ? "#93c5fd" : "#fff7ed"} />
       <directionalLight
         position={[18, 45, 22]}
-        intensity={1.35}
+        intensity={isNight ? 0.25 : 1.35}
+        color={isNight ? "#64748b" : "#ffffff"}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
       />
-      <Environment preset="apartment" />
+      <Environment preset={isNight ? "night" : "apartment"} />
 
       <group position={[HOUSE_OFFSET_X, 0, 0]}>
         {/* First Floor Plan elevated to y = 10 above Ground Floor */}
@@ -674,6 +826,10 @@ export default function HouseScene({
               wallHeight={config.wallHeight}
               showLabels={showLabels}
               showCeiling={showCeiling}
+              isLightOn={roomLights[key] ?? true}
+              isNight={isNight}
+              onToggleLight={onToggleLight}
+              cabinetColor={config.kitchenCabinetColor || "#3c4045"}
             />
           ))}
 
@@ -705,14 +861,19 @@ export default function HouseScene({
           )}
         </group>
 
-        {showFrontElevation && <FrontElevation />}
+        {showFrontElevation && <FrontElevation isNight={isNight} />}
       </group>
 
-      <CameraRig
-        config={config}
-        focusedRoom={focusedRoom}
-        autoRotate={autoRotate && !draggingId}
-      />
+      {walkMode ? (
+        <WalkThroughControls onCameraMove={onCameraMove} />
+      ) : (
+        <CameraRig
+          config={config}
+          focusedRoom={focusedRoom}
+          autoRotate={autoRotate && !draggingId}
+          onCameraMove={onCameraMove}
+        />
+      )}
     </Canvas>
   );
 }
