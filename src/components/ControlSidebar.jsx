@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 
-export default function ControlSidebar({ config, setConfig, showLabels, setShowLabels }) {
+export default function ControlSidebar({
+  config,
+  setConfig,
+  showLabels,
+  setShowLabels,
+  selectedFurnitureId,
+  onSelectFurniture,
+  onRotateFurniture,
+  onDeleteFurniture
+}) {
   const [selectedRoom, setSelectedRoom] = useState("hall");
   const [newItemType, setNewItemType] = useState("sofa");
 
@@ -19,25 +28,36 @@ export default function ControlSidebar({ config, setConfig, showLabels, setShowL
 
   const addFurniture = () => {
     const target = config.rooms[selectedRoom];
+    const defaults = {
+      sofa: { w: 7, d: 3.5 },
+      bed: { w: 6, d: 6 },
+      table: { w: 5.5, d: 3.5 },
+      appliance: { w: 2.2, d: 2.2 }
+    };
+    const dims = defaults[newItemType] || { w: 4, d: 3 };
+    const newId = `${newItemType}-${Date.now()}`;
+
     setConfig((prev) => ({
       ...prev,
       furniture: [
         ...prev.furniture,
         {
-          id: `${newItemType}-${Date.now()}`,
+          id: newId,
           type: newItemType,
           room: selectedRoom,
           x: target.x,
           z: target.z,
-          w: 4,
-          d: 3,
+          w: dims.w,
+          d: dims.d,
           rotation: 0
         }
       ]
     }));
+    onSelectFurniture(newId);
   };
 
   const currentRoom = config.rooms[selectedRoom];
+  const selectedItem = config.furniture.find((f) => f.id === selectedFurnitureId);
 
   return (
     <aside style={{ width: "320px", padding: "20px", background: "#0d1117", color: "#fff", overflowY: "auto" }}>
@@ -91,6 +111,37 @@ export default function ControlSidebar({ config, setConfig, showLabels, setShowL
       >
         + Place in {currentRoom.name}
       </button>
+
+      <hr style={{ borderColor: "#30363d", margin: "16px 0" }} />
+      <h3>Selected Furniture</h3>
+      {selectedItem ? (
+        <div style={{ background: "#161b22", padding: "12px", borderRadius: "6px", border: "1px solid #30363d" }}>
+          <div style={{ fontWeight: "bold", textTransform: "capitalize", marginBottom: "6px" }}>
+            {selectedItem.type} ({selectedItem.id})
+          </div>
+          <div style={{ fontSize: "13px", color: "#8b949e", marginBottom: "10px" }}>
+            Position: X {selectedItem.x} ft, Z {selectedItem.z} ft
+          </div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button
+              onClick={() => onRotateFurniture(selectedItem.id)}
+              style={{ flex: 1, padding: "8px", background: "#238636", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+            >
+              Rotate 45°
+            </button>
+            <button
+              onClick={() => onDeleteFurniture(selectedItem.id)}
+              style={{ flex: 1, padding: "8px", background: "#da3633", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer" }}
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p style={{ fontSize: "13px", color: "#8b949e", margin: 0 }}>
+          Click and drag any furniture item in the 3D view to reposition it.
+        </p>
+      )}
     </aside>
   );
 }
