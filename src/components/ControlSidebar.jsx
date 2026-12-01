@@ -8,7 +8,11 @@ export default function ControlSidebar({
   selectedFurnitureId,
   onSelectFurniture,
   onRotateFurniture,
-  onDeleteFurniture
+  onDeleteFurniture,
+  onSave,
+  onReset,
+  hasUnsavedChanges,
+  lastSavedAt
 }) {
   const [selectedRoom, setSelectedRoom] = useState("hall");
   const [newItemType, setNewItemType] = useState("sofa");
@@ -64,7 +68,45 @@ export default function ControlSidebar({
 
   return (
     <aside style={{ width: "320px", padding: "20px", background: "#0d1117", color: "#fff", overflowY: "auto" }}>
-      <h2 style={{ marginTop: 0 }}>3D Floor Plan Customizer</h2>
+      <h2 style={{ marginTop: 0, marginBottom: "12px" }}>3D Floor Plan Customizer</h2>
+
+      <div style={{ marginBottom: "16px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ display: "flex", gap: "8px", marginBottom: "6px" }}>
+          <button
+            onClick={onSave}
+            style={{
+              flex: 2,
+              padding: "9px 10px",
+              background: hasUnsavedChanges ? "#238636" : "#1f6feb",
+              color: "#fff",
+              fontWeight: "bold",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer"
+            }}
+          >
+            {hasUnsavedChanges ? "Save Changes" : "Saved ✓"}
+          </button>
+          <button
+            onClick={onReset}
+            title="Reset to default floor plan"
+            style={{
+              flex: 1,
+              padding: "9px 8px",
+              background: "#21262d",
+              color: "#c9d1d9",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer"
+            }}
+          >
+            Reset
+          </button>
+        </div>
+        <div style={{ fontSize: "12px", color: hasUnsavedChanges ? "#f2b84b" : "#8b949e" }}>
+          {hasUnsavedChanges ? "● Unsaved changes" : lastSavedAt || "No saved changes yet"}
+        </div>
+      </div>
 
       <label style={{ display: "block", marginBottom: "12px" }}>
         <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Show Room Labels
