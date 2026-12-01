@@ -25,6 +25,8 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [showFrontElevation, setShowFrontElevation] = useState(true);
   const [showCeiling, setShowCeiling] = useState(true);
+  const [focusedRoom, setFocusedRoom] = useState("all");
+  const [autoRotate, setAutoRotate] = useState(false);
   const [selectedFurnitureId, setSelectedFurnitureId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(() => {
@@ -139,6 +141,39 @@ export default function App() {
             />{" "}
             False Ceiling
           </label>
+          <select
+            value={focusedRoom}
+            onChange={(e) => setFocusedRoom(e.target.value)}
+            style={{
+              padding: "5px 8px",
+              background: "#161b22",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              fontSize: "13px"
+            }}
+          >
+            <option value="all">Full House</option>
+            {Object.entries(config.rooms).map(([key, room]) => (
+              <option key={key} value={key}>
+                360° {room.name}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => setAutoRotate((prev) => !prev)}
+            style={{
+              padding: "6px 10px",
+              background: autoRotate ? "#1f6feb" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {autoRotate ? "Stop 360°" : "Auto 360°"}
+          </button>
           <button
             onClick={() => setMode("edit")}
             style={{
@@ -166,6 +201,10 @@ export default function App() {
           setShowFrontElevation={setShowFrontElevation}
           showCeiling={showCeiling}
           setShowCeiling={setShowCeiling}
+          focusedRoom={focusedRoom}
+          setFocusedRoom={setFocusedRoom}
+          autoRotate={autoRotate}
+          setAutoRotate={setAutoRotate}
           selectedFurnitureId={selectedFurnitureId}
           onSelectFurniture={setSelectedFurnitureId}
           onRotateFurniture={handleRotateFurniture}
@@ -183,6 +222,8 @@ export default function App() {
           showLabels={showLabels}
           showFrontElevation={showFrontElevation}
           showCeiling={showCeiling}
+          focusedRoom={focusedRoom}
+          autoRotate={autoRotate}
           selectedFurnitureId={isViewMode ? null : selectedFurnitureId}
           onSelectFurniture={isViewMode ? () => {} : setSelectedFurnitureId}
           onMoveFurniture={handleMoveFurniture}

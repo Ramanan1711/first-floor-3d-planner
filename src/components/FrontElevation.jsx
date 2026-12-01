@@ -127,15 +127,20 @@ export default function FrontElevation() {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* === GROUND FLOOR BASE STRUCTURE (y: 0 to 10) === */}
-      <mesh receiveShadow position={[5.5, 0.1, 2.5]}>
-        <boxGeometry args={[27, 0.2, 42]} />
+      {/* === GROUND FLOOR BASE STRUCTURE (y: 0 to 9.85, aligned under First Floor) === */}
+      <mesh receiveShadow position={[5.5, 0.1, 0.5]}>
+        <boxGeometry args={[27, 0.2, 46]} />
         <meshStandardMaterial color="#b9b3aa" roughness={0.9} />
       </mesh>
-      {/* Ground Floor Main Shell behind Porch (y: 0 to 9.85) */}
-      <mesh castShadow receiveShadow position={[5.5, 4.92, 1.5]}>
-        <boxGeometry args={[27, 9.85, 36]} />
+      {/* Main Ground Floor Shell (z: -21.5 to +21.5, supports Master/Bed2/Hall/Bathrooms/Balconies) */}
+      <mesh castShadow receiveShadow position={[5.5, 4.92, 0]}>
+        <boxGeometry args={[27, 9.85, 43]} />
         <meshStandardMaterial color="#d8d1c5" roughness={0.85} />
+      </mesh>
+      {/* Ground Floor Support Wall under Kitchen Front (x: 8 to 19, z: 21.5 to 24.5) */}
+      <mesh castShadow receiveShadow position={[13.5, 4.92, 23.0]}>
+        <boxGeometry args={[11, 9.85, 3.0]} />
+        <meshStandardMaterial color="#cfc8bc" roughness={0.85} />
       </mesh>
 
       {/* === STREET, SIDEWALK & PLANTER BED === */}
@@ -150,10 +155,19 @@ export default function FrontElevation() {
       <FoliageCluster position={[15.5, 0.55, frontZ + 1.65]} count={8} spread={4.8} />
 
       {/* === LEFT 2.5-STORY FEATURE TOWER (x: -8 to +1, y: 0 to 26) === */}
-      {/* Main Charcoal Tower Body */}
+      {/* Main Charcoal Tower Front Face */}
       <mesh castShadow receiveShadow position={[-3.5, 13, frontZ]}>
         <boxGeometry args={[9, 26, 0.7]} />
         <meshStandardMaterial color={charcoal} roughness={0.8} />
+      </mesh>
+      {/* Side Return Walls connecting Tower back to Staircase/Hall (z: 21.5 to 24.7) */}
+      <mesh castShadow receiveShadow position={[-7.8, 13, 23.1]}>
+        <boxGeometry args={[0.45, 26, 3.2]} />
+        <meshStandardMaterial color={cream} roughness={0.7} />
+      </mesh>
+      <mesh castShadow receiveShadow position={[0.8, 13, 23.1]}>
+        <boxGeometry args={[0.45, 26, 3.2]} />
+        <meshStandardMaterial color={cream} roughness={0.7} />
       </mesh>
 
       {/* Outer Cream Left Pillar & Top Beam */}
@@ -182,7 +196,7 @@ export default function FrontElevation() {
         </mesh>
       ))}
 
-      {/* Right Cream Diagonal-Top Band on Tower */}
+      {/* Right Cream Band on Tower */}
       <mesh castShadow receiveShadow position={[0.2, 9.5, frontZ + 0.12]}>
         <boxGeometry args={[1.6, 19, 0.6]} />
         <meshStandardMaterial color={cream} roughness={0.65} />
@@ -198,13 +212,13 @@ export default function FrontElevation() {
       <PorchColumn position={[3.8, 0, frontZ - 0.8]} />
       <PorchColumn position={[14.5, 0, frontZ - 0.8]} />
 
-      {/* Porch Wood Soffit Under First Floor Slab */}
-      <mesh receiveShadow position={[10, 9.7, frontZ - 1.2]}>
-        <boxGeometry args={[17.8, 0.25, 3.2]} />
+      {/* Porch Wood Soffit Under First Floor Balcony */}
+      <mesh receiveShadow position={[4.5, 9.72, 23.4]}>
+        <boxGeometry args={[7.2, 0.2, 3.8]} />
         <meshStandardMaterial color={wood} roughness={0.6} />
       </mesh>
 
-      {/* Left Pedestrian Gate (x: 0.4 to 2.4) */}
+      {/* Left Pedestrian Gate */}
       <GatePanel width={2.0} height={4.4} position={[1.4, 0.15, frontZ + 1.0]} />
 
       {/* Center Compound Wall & Pillar */}
@@ -214,7 +228,7 @@ export default function FrontElevation() {
       </mesh>
       <PillarLantern position={[3.6, 4.3, frontZ + 1.0]} />
 
-      {/* Main Double Driveway Gates (x: 4.3 to 11.7) */}
+      {/* Main Double Driveway Gates */}
       <GatePanel width={3.6} height={4.4} position={[6.1, 0.15, frontZ + 1.0]} />
       <GatePanel width={3.6} height={4.4} position={[9.8, 0.15, frontZ + 1.0]} />
 
@@ -241,130 +255,133 @@ export default function FrontElevation() {
         <WallSconce position={[3.0, 2.4, 0.28]} />
       </group>
 
-      {/* === FIRST FLOOR BALCONY & CANTILEVERED ROOM (y: 10 to 20) === */}
-      {/* First Floor Slab */}
-      <mesh castShadow receiveShadow position={[10.0, 10.1, frontZ - 0.6]}>
-        <boxGeometry args={[18.2, 0.55, 3.8]} />
+      {/* === FIRST FLOOR BALCONY (x: 1 to 8, aligned flush with Staircase z = 21.5) === */}
+      {/* Balcony Floor Slab (no z-fighting with Kitchen slab at x >= 8) */}
+      <mesh castShadow receiveShadow position={[4.5, 9.98, 23.6]}>
+        <boxGeometry args={[7.0, 0.34, 4.2]} />
         <meshStandardMaterial color={cream} roughness={0.65} />
       </mesh>
 
-      {/* Left/Center Balcony Recessed Back Wall (x: 1 to 10.5) */}
-      <mesh receiveShadow position={[5.75, 15, frontZ - 2.2]}>
-        <boxGeometry args={[9.5, 9.6, 0.4]} />
+      {/* Balcony Back Wall (at z = 21.5, closing south side of Staircase/Hall landing) */}
+      <mesh receiveShadow position={[4.5, 15, 21.5]}>
+        <boxGeometry args={[7.0, 9.8, 0.35]} />
         <meshStandardMaterial color={lightWall} roughness={0.7} />
       </mesh>
-      {/* Balcony Wood Ceiling + Downlights */}
-      <mesh receiveShadow position={[5.75, 19.65, frontZ - 0.8]}>
-        <boxGeometry args={[9.5, 0.25, 3.2]} />
+      {/* Balcony Wood Ceiling */}
+      <mesh receiveShadow position={[4.5, 19.75, 23.6]}>
+        <boxGeometry args={[7.0, 0.25, 4.2]} />
         <meshStandardMaterial color={wood} roughness={0.55} />
       </mesh>
-      <WallSconce position={[5.3, 14.5, frontZ - 1.95]} />
+      <WallSconce position={[3.6, 14.5, 21.72]} />
 
       {/* Balcony Dark Wood Entry Door */}
-      <mesh castShadow position={[8.6, 13.8, frontZ - 1.95]}>
+      <mesh castShadow position={[6.3, 13.8, 21.72]}>
         <boxGeometry args={[2.3, 7.2, 0.16]} />
         <meshStandardMaterial color="#4f3727" roughness={0.55} />
       </mesh>
 
       {/* Balcony Glass Railing with Gold Handrail */}
-      <mesh position={[5.75, 11.8, frontZ + 0.9]}>
-        <boxGeometry args={[9.2, 3.0, 0.08]} />
+      <mesh position={[4.5, 11.75, 25.55]}>
+        <boxGeometry args={[6.8, 3.0, 0.08]} />
         <meshStandardMaterial color="#b7d8e8" transparent opacity={0.32} roughness={0.1} />
       </mesh>
-      <mesh position={[5.75, 13.35, frontZ + 0.9]}>
-        <boxGeometry args={[9.3, 0.12, 0.16]} />
+      <mesh position={[4.5, 13.3, 25.55]}>
+        <boxGeometry args={[6.9, 0.12, 0.16]} />
         <meshStandardMaterial color="#c8a96e" metalness={0.8} roughness={0.25} />
       </mesh>
-      {[1.2, 4.2, 7.3, 10.2].map((px, idx) => (
-        <mesh key={`post-${idx}`} position={[px, 11.8, frontZ + 0.9]}>
+      {[1.2, 3.4, 5.6, 7.8].map((px, idx) => (
+        <mesh key={`post-${idx}`} position={[px, 11.75, 25.55]}>
           <boxGeometry args={[0.1, 3.1, 0.14]} />
           <meshStandardMaterial color="#c8a96e" metalness={0.8} roughness={0.25} />
         </mesh>
       ))}
-      <FoliageCluster position={[2.2, 11.1, frontZ + 0.2]} count={4} spread={1.2} />
+      <FoliageCluster position={[2.0, 11.0, 24.8]} count={4} spread={1.2} />
 
-      {/* Right Cantilevered Kitchen Box Room (x: 10.5 to 19.0, y: 10 to 20) with Real See-Through Window */}
-      <group position={[14.75, 15, frontZ + 0.2]}>
-        {/* Hollow Charcoal Cladding Around 5.2 x 3.8 Kitchen Window Opening */}
-        {/* Bottom Wall Below Sill */}
+      {/* === RIGHT CANTILEVERED KITCHEN BOX (x: 8 to 19, exact match with Kitchen!) === */}
+      <group position={[13.5, 15, 25.1]}>
+        {/* Bottom Slab Extension (z: 24.5 to 25.7) */}
+        <mesh castShadow receiveShadow position={[0, -4.98, 0]}>
+          <boxGeometry args={[11.0, 0.34, 1.2]} />
+          <meshStandardMaterial color={cream} roughness={0.65} />
+        </mesh>
+
+        {/* Hollow Charcoal Cladding Around 5.2 x 3.8 Kitchen Window (centered at +1.25 -> x = 14.75) */}
         <mesh castShadow receiveShadow position={[0, -3.25, 0]}>
-          <boxGeometry args={[8.4, 3.1, 2.2]} />
+          <boxGeometry args={[10.8, 3.1, 1.0]} />
           <meshStandardMaterial color={charcoal} roughness={0.75} />
         </mesh>
-        {/* Top Wall Above Lintel */}
         <mesh castShadow receiveShadow position={[0, 3.45, 0]}>
-          <boxGeometry args={[8.4, 2.7, 2.2]} />
+          <boxGeometry args={[10.8, 2.7, 1.0]} />
           <meshStandardMaterial color={charcoal} roughness={0.75} />
         </mesh>
-        {/* Left Wall Pillar */}
-        <mesh castShadow receiveShadow position={[-3.4, 0.2, 0]}>
-          <boxGeometry args={[1.6, 3.8, 2.2]} />
+        {/* Left Pillar (x: -5.4 to -1.35) */}
+        <mesh castShadow receiveShadow position={[-3.375, 0.2, 0]}>
+          <boxGeometry args={[4.05, 3.8, 1.0]} />
           <meshStandardMaterial color={charcoal} roughness={0.75} />
         </mesh>
-        {/* Right Wall Pillar */}
-        <mesh castShadow receiveShadow position={[3.4, 0.2, 0]}>
-          <boxGeometry args={[1.6, 3.8, 2.2]} />
+        {/* Right Pillar (x: +3.85 to +5.4) */}
+        <mesh castShadow receiveShadow position={[4.625, 0.2, 0]}>
+          <boxGeometry args={[1.55, 3.8, 1.0]} />
           <meshStandardMaterial color={charcoal} roughness={0.75} />
         </mesh>
 
         {/* Cream Outer Frame */}
-        <mesh position={[0, 4.75, 0.1]}>
-          <boxGeometry args={[8.6, 0.45, 2.4]} />
+        <mesh position={[0, 4.78, 0.05]}>
+          <boxGeometry args={[11.1, 0.45, 1.2]} />
           <meshStandardMaterial color={cream} roughness={0.65} />
         </mesh>
-        <mesh position={[4.15, 0, 0.1]}>
-          <boxGeometry args={[0.45, 9.8, 2.4]} />
+        <mesh position={[5.35, 0, 0.05]}>
+          <boxGeometry args={[0.45, 9.9, 1.2]} />
           <meshStandardMaterial color={cream} roughness={0.65} />
         </mesh>
 
-        {/* Wood Outer Window Frame */}
-        <mesh position={[0, 2.02, 1.0]}>
-          <boxGeometry args={[5.2, 0.18, 0.3]} />
-          <meshStandardMaterial color="#6e4b32" roughness={0.5} />
-        </mesh>
-        <mesh position={[0, -1.62, 1.0]}>
-          <boxGeometry args={[5.2, 0.18, 0.3]} />
-          <meshStandardMaterial color="#6e4b32" roughness={0.5} />
-        </mesh>
-        <mesh position={[-2.52, 0.2, 1.0]}>
-          <boxGeometry args={[0.18, 3.8, 0.3]} />
-          <meshStandardMaterial color="#6e4b32" roughness={0.5} />
-        </mesh>
-        <mesh position={[2.52, 0.2, 1.0]}>
-          <boxGeometry args={[0.18, 3.8, 0.3]} />
-          <meshStandardMaterial color="#6e4b32" roughness={0.5} />
-        </mesh>
+        {/* 3-Pane Kitchen Window Frame (aligned with Kitchen south wall window at x = 14.75) */}
+        <group position={[1.25, 0.2, 0.45]}>
+          <mesh position={[0, 1.82, 0]}>
+            <boxGeometry args={[5.2, 0.18, 0.25]} />
+            <meshStandardMaterial color="#6e4b32" roughness={0.5} />
+          </mesh>
+          <mesh position={[0, -1.82, 0]}>
+            <boxGeometry args={[5.2, 0.18, 0.25]} />
+            <meshStandardMaterial color="#6e4b32" roughness={0.5} />
+          </mesh>
+          <mesh position={[-2.52, 0, 0]}>
+            <boxGeometry args={[0.18, 3.8, 0.25]} />
+            <meshStandardMaterial color="#6e4b32" roughness={0.5} />
+          </mesh>
+          <mesh position={[2.52, 0, 0]}>
+            <boxGeometry args={[0.18, 3.8, 0.25]} />
+            <meshStandardMaterial color="#6e4b32" roughness={0.5} />
+          </mesh>
+          <mesh position={[-0.85, 0, 0]}>
+            <boxGeometry args={[0.1, 3.5, 0.14]} />
+            <meshStandardMaterial color="#25282c" roughness={0.4} />
+          </mesh>
+          <mesh position={[0.85, 0, 0]}>
+            <boxGeometry args={[0.1, 3.5, 0.14]} />
+            <meshStandardMaterial color="#25282c" roughness={0.4} />
+          </mesh>
+          <mesh>
+            <planeGeometry args={[4.9, 3.5]} />
+            <meshStandardMaterial
+              color="#bde0f0"
+              transparent
+              opacity={0.22}
+              roughness={0.08}
+              depthWrite={false}
+              side={2}
+            />
+          </mesh>
+        </group>
 
-        {/* 3-Pane Vertical Mullions */}
-        <mesh position={[-0.85, 0.2, 1.0]}>
-          <boxGeometry args={[0.1, 3.5, 0.14]} />
-          <meshStandardMaterial color="#25282c" roughness={0.4} />
-        </mesh>
-        <mesh position={[0.85, 0.2, 1.0]}>
-          <boxGeometry args={[0.1, 3.5, 0.14]} />
-          <meshStandardMaterial color="#25282c" roughness={0.4} />
-        </mesh>
-
-        {/* Transparent Kitchen Window Glass */}
-        <mesh position={[0, 0.2, 1.0]}>
-          <planeGeometry args={[4.9, 3.5]} />
-          <meshStandardMaterial
-            color="#bde0f0"
-            transparent
-            opacity={0.22}
-            roughness={0.08}
-            depthWrite={false}
-          />
-        </mesh>
-
-        <WallSconce position={[-3.3, 0.2, 1.15]} dark />
-        <WallSconce position={[3.3, 0.2, 1.15]} dark />
+        <WallSconce position={[-2.4, 0.2, 0.56]} dark />
+        <WallSconce position={[4.5, 0.2, 0.56]} dark />
       </group>
 
-      {/* === SECOND / TERRACE LEVEL (y: 20 to 26) === */}
+      {/* === SECOND / TERRACE LEVEL (y: 20 to 26, flush on top of First Floor) === */}
       {/* Terrace Slab */}
-      <mesh castShadow receiveShadow position={[10.0, 20.1, frontZ - 0.6]}>
-        <boxGeometry args={[18.2, 0.5, 3.6]} />
+      <mesh castShadow receiveShadow position={[10.0, 20.1, 23.6]}>
+        <boxGeometry args={[18.2, 0.45, 4.2]} />
         <meshStandardMaterial color={cream} roughness={0.65} />
       </mesh>
       {/* Right Outer Frame Pillar */}
@@ -373,13 +390,13 @@ export default function FrontElevation() {
         <meshStandardMaterial color={cream} roughness={0.65} />
       </mesh>
       {/* Terrace Wood Soffit */}
-      <mesh receiveShadow position={[10, 25.15, frontZ - 0.6]}>
-        <boxGeometry args={[17.8, 0.22, 3.0]} />
+      <mesh receiveShadow position={[10, 25.15, 23.6]}>
+        <boxGeometry args={[17.8, 0.22, 3.8]} />
         <meshStandardMaterial color={wood} roughness={0.55} />
       </mesh>
 
       {/* Left Cream Paneled Terrace Wall */}
-      <mesh castShadow receiveShadow position={[6.1, 22.7, frontZ - 1.4]}>
+      <mesh castShadow receiveShadow position={[6.1, 22.7, 22.8]}>
         <boxGeometry args={[10.2, 4.9, 0.4]} />
         <meshStandardMaterial color={lightWall} roughness={0.7} />
       </mesh>

@@ -773,3 +773,197 @@ export function FalseCeiling({ width, depth, wallHeight }) {
     </group>
   );
 }
+
+function ElectricalPlate({ position, rotation = [0, 0, 0], type = "outlet" }) {
+  const isSwitch = type === "switch";
+  const plateW = isSwitch ? 0.55 : 0.42;
+  const plateH = isSwitch ? 0.38 : 0.34;
+
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Faceplate */}
+      <mesh>
+        <boxGeometry args={[plateW, plateH, 0.05]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+      </mesh>
+      {isSwitch ? (
+        <>
+          {/* 3 Rocker Switches */}
+          {[-0.14, 0, 0.14].map((sx, idx) => (
+            <mesh key={idx} position={[sx, 0, 0.03]}>
+              <boxGeometry args={[0.08, 0.18, 0.03]} />
+              <meshStandardMaterial color="#cbd5e1" roughness={0.4} />
+            </mesh>
+          ))}
+          {/* Subtle Power Indicator LED */}
+          <mesh position={[0.21, 0.11, 0.03]}>
+            <boxGeometry args={[0.03, 0.03, 0.02]} />
+            <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.2} />
+          </mesh>
+        </>
+      ) : (
+        <>
+          {/* Socket & Switch */}
+          <mesh position={[-0.08, 0, 0.03]}>
+            <boxGeometry args={[0.14, 0.16, 0.02]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+          <mesh position={[0.1, 0, 0.03]}>
+            <boxGeometry args={[0.08, 0.16, 0.03]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.4} />
+          </mesh>
+        </>
+      )}
+    </group>
+  );
+}
+
+export function RoomElectrical({ roomKey, width, depth }) {
+  const wallIn = 0.24;
+
+  switch (roomKey) {
+    case "hall":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[width / 2 - 2.2, 4.2, depth / 2 - wallIn]}
+            rotation={[0, Math.PI, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-2.0, 2.2, -depth / 2 + wallIn]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + wallIn, 1.6, 5.5]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+        </group>
+      );
+    case "dining":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[width / 2 - wallIn, 4.2, 3.0]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[0, 1.6, -depth / 2 + wallIn]}
+          />
+        </group>
+      );
+    case "kitchen":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[-width / 2 + 0.5, 4.2, -depth / 2 + wallIn]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + wallIn, 2.4, 0.2]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[width / 2 - wallIn, 3.6, -2.5]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-1.5, 3.8, depth / 2 - wallIn]}
+            rotation={[0, Math.PI, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + 1.4, 3.2, depth / 2 - wallIn]}
+            rotation={[0, Math.PI, 0]}
+          />
+        </group>
+      );
+    case "masterBedroom":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[width / 2 - 0.6, 4.2, depth / 2 - wallIn]}
+            rotation={[0, Math.PI, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + wallIn, 2.2, -3.5]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + wallIn, 2.2, 3.5]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[width / 2 - wallIn, 2.5, 0]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+        </group>
+      );
+    case "bedroom2":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[-width / 2 + wallIn, 4.2, 3.2]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[width / 2 - wallIn, 2.2, -3.5]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[width / 2 - wallIn, 2.2, 3.5]}
+            rotation={[0, -Math.PI / 2, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[-width / 2 + wallIn, 2.5, 0]}
+            rotation={[0, Math.PI / 2, 0]}
+          />
+        </group>
+      );
+    case "masterBath":
+    case "bed2Bath":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[0, 4.2, depth / 2 - wallIn]}
+            rotation={[0, Math.PI, 0]}
+          />
+          <ElectricalPlate
+            type="outlet"
+            position={[
+              roomKey === "masterBath" ? -width / 2 + wallIn : width / 2 - wallIn,
+              3.4,
+              1.9
+            ]}
+            rotation={[0, roomKey === "masterBath" ? Math.PI / 2 : -Math.PI / 2, 0]}
+          />
+        </group>
+      );
+    case "staircase":
+      return (
+        <group>
+          <ElectricalPlate
+            type="switch"
+            position={[width / 2 - 0.6, 4.2, -depth / 2 + wallIn]}
+          />
+        </group>
+      );
+    default:
+      return null;
+  }
+}

@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Canvas } from "@react-three/fiber";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import * as THREE from "three";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Text, Environment } from "@react-three/drei";
 import FurnitureModel from "./FurnitureModels";
 import FrontElevation from "./FrontElevation";
@@ -14,7 +15,8 @@ import {
   StaircaseDetails,
   KitchenDetails,
   BathroomDetails,
-  BalconyDetails
+  BalconyDetails,
+  FalseCeiling
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -195,7 +197,7 @@ function WallWithDoorway({
   );
 }
 
-function RoomBox({ roomKey, room, wallHeight, showLabels }) {
+function RoomBox({ roomKey, room, wallHeight, showLabels, showCeiling }) {
   const { name, width, depth, x, z, floorColor } = room;
   const wallT = 0.4;
   const isBalcony = roomKey === "masterBalcony" || roomKey === "bed2Balcony";
@@ -222,7 +224,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
         />
       )}
 
-      {/* Bedroom 2 North Wall with Bathroom Doorway + Balcony Glass Door */}
+      {/* Bedroom 2 North Wall with Bathroom Doorway + Security Balcony Door */}
       {isBed2 && (
         <WallWithOpenings
           wallLength={width}
@@ -231,7 +233,7 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
           position={[0, 0, -depth / 2]}
           openings={[
             { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 },
-            { type: "glassDoor", offset: width / 2 - 2.0, width: 3.6, height: 7.4 }
+            { type: "securityDoor", offset: width / 2 - 2.0, width: 3.6, height: 7.4 }
           ]}
         />
       )}
@@ -332,11 +334,24 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
         />
       )}
 
-      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining; Dining has transparent window) */}
-      {!isHall && !isBalcony && !isDining && (
+      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining; Dining & Kitchen have windows) */}
+      {!isHall && !isBalcony && !isDining && !isKitchen && (
         <WallSegment
           position={[width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
+        />
+      )}
+
+      {isKitchen && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: 0, width: 5.5, height: 4.8, sillHeight: 3.1 }
+          ]}
         />
       )}
 
@@ -438,6 +453,11 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
       {roomKey === "bed2Bath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" />}
       {isBalcony && <BalconyDetails width={width} depth={depth} />}
 
+      {/* False Ceiling with Warm LED Profile Light for all indoor rooms */}
+      {showCeiling && !isBalcony && (
+        <FalseCeiling width={width} depth={depth} wallHeight={wallHeight} />
+      )}
+
       {/* Dimension Label */}
       {showLabels && (
         <Text
@@ -516,11 +536,79 @@ function FurnitureItem({ item, isViewMode, isSelected, isDragging, onStartDrag }
   );
 }
 
+const FULL_HOUSE_CAMERA = {
+  position: new THREE.Vector3(6, 46, 42),
+  target: new THREE.Vector3(0, FIRST_FLOOR_Y, 0)
+};
+
+function CameraRig({ config, focusedRoom, autoRotate }) {
+  const { camera } = useThree();
+  const controlsRef = useRef(null);
+  const desiredPos = useRef(FULL_HOUSE_CAMERA.position.clone());
+  const desiredTarget = useRef(FULL_HOUSE_CAMERA.target.clone());
+  const isTransitioning = useRef(false);
+
+  useEffect(() => {
+    if (!focusedRoom || focusedRoom === "all") {
+      desiredPos.current.copy(FULL_HOUSE_CAMERA.position);
+      desiredTarget.current.copy(FULL_HOUSE_CAMERA.target);
+    } else {
+      const room = config.rooms[focusedRoom];
+      if (!room) return;
+      const cx = HOUSE_OFFSET_X + room.x;
+      const cy = FIRST_FLOOR_Y + 4.5;
+      const cz = room.z;
+      desiredTarget.current.set(cx, cy, cz);
+      // Place camera slightly offset inside/near the room center for true 360-degree panning
+      const offset = Math.min(2.2, Math.min(room.width, room.depth) * 0.25);
+      desiredPos.current.set(cx + offset, FIRST_FLOOR_Y + 5.6, cz + offset);
+    }
+    isTransitioning.current = true;
+  }, [focusedRoom, config.rooms]);
+
+  useFrame((_, delta) => {
+    const controls = controlsRef.current;
+    if (!controls || !isTransitioning.current) return;
+
+    const alpha = 1 - Math.exp(-6 * delta);
+    camera.position.lerp(desiredPos.current, alpha);
+    controls.target.lerp(desiredTarget.current, alpha);
+    controls.update();
+
+    if (
+      camera.position.distanceTo(desiredPos.current) < 0.08 &&
+      controls.target.distanceTo(desiredTarget.current) < 0.08
+    ) {
+      camera.position.copy(desiredPos.current);
+      controls.target.copy(desiredTarget.current);
+      controls.update();
+      isTransitioning.current = false;
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      autoRotate={autoRotate}
+      autoRotateSpeed={1.6}
+      minDistance={0.5}
+      maxPolarAngle={Math.PI * 0.85}
+      onStart={() => {
+        isTransitioning.current = false;
+      }}
+    />
+  );
+}
+
 export default function HouseScene({
   config,
   isViewMode = false,
   showLabels,
   showFrontElevation,
+  showCeiling,
+  focusedRoom = "all",
+  autoRotate = false,
   selectedFurnitureId,
   onSelectFurniture,
   onMoveFurniture
@@ -585,6 +673,7 @@ export default function HouseScene({
               room={room}
               wallHeight={config.wallHeight}
               showLabels={showLabels}
+              showCeiling={showCeiling}
             />
           ))}
 
@@ -619,10 +708,10 @@ export default function HouseScene({
         {showFrontElevation && <FrontElevation />}
       </group>
 
-      <OrbitControls
-        makeDefault
-        enabled={!draggingId}
-        maxPolarAngle={Math.PI / 2.1}
+      <CameraRig
+        config={config}
+        focusedRoom={focusedRoom}
+        autoRotate={autoRotate && !draggingId}
       />
     </Canvas>
   );

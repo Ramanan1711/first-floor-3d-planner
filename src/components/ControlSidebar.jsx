@@ -11,6 +11,10 @@ export default function ControlSidebar({
   setShowFrontElevation,
   showCeiling,
   setShowCeiling,
+  focusedRoom,
+  setFocusedRoom,
+  autoRotate,
+  setAutoRotate,
   selectedFurnitureId,
   onSelectFurniture,
   onRotateFurniture,
@@ -172,7 +176,7 @@ export default function ControlSidebar({
         Show Front Elevation
       </label>
 
-      <label style={{ display: "block", marginBottom: "14px" }}>
+      <label style={{ display: "block", marginBottom: "12px" }}>
         <input
           type="checkbox"
           checked={showCeiling}
@@ -180,6 +184,46 @@ export default function ControlSidebar({
         />{" "}
         Show False Ceiling
       </label>
+
+      <div style={{ marginBottom: "14px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <label style={{ display: "block", marginBottom: "6px", fontSize: "13px", fontWeight: "bold" }}>
+          360° Room View:
+        </label>
+        <div style={{ display: "flex", gap: "6px" }}>
+          <select
+            value={focusedRoom}
+            onChange={(e) => setFocusedRoom(e.target.value)}
+            style={{
+              flex: 1,
+              padding: "6px 8px",
+              background: "#0d1117",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px"
+            }}
+          >
+            <option value="all">Full House</option>
+            {Object.entries(config.rooms).map(([key, room]) => (
+              <option key={key} value={key}>
+                {room.name}
+              </option>
+            ))}
+          </select>
+          <button
+            onClick={() => setAutoRotate((prev) => !prev)}
+            style={{
+              padding: "6px 10px",
+              background: autoRotate ? "#1f6feb" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer"
+            }}
+          >
+            {autoRotate ? "Stop" : "360°"}
+          </button>
+        </div>
+      </div>
 
       <label style={{ display: "block", marginBottom: "6px" }}>Select Room to Edit:</label>
       <select
