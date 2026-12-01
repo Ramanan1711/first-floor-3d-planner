@@ -30,7 +30,10 @@ export default function ControlSidebar({
     const target = config.rooms[selectedRoom];
     const defaults = {
       sofa: { w: 7, d: 3.5 },
+      armchair: { w: 2.3, d: 2.3 },
+      coffeeTable: { w: 3.6, d: 2.2 },
       bed: { w: 6, d: 6 },
+      wardrobe: { w: 5.5, d: 1.5 },
       table: { w: 5.5, d: 3.5 },
       appliance: { w: 2.2, d: 2.2 }
     };
@@ -101,8 +104,11 @@ export default function ControlSidebar({
         style={{ width: "100%", padding: "8px", marginBottom: "10px" }}
       >
         <option value="sofa">Sofa / Seating</option>
+        <option value="armchair">Armchair</option>
+        <option value="coffeeTable">Coffee Table</option>
         <option value="bed">Bed</option>
-        <option value="table">Table / Desk</option>
+        <option value="wardrobe">Wardrobe</option>
+        <option value="table">Dining Table / Desk</option>
         <option value="appliance">Appliance / Unit</option>
       </select>
       <button

@@ -25,13 +25,48 @@ function GltfModel({ url, w, d }) {
   return <primitive object={cloned} scale={[w / 4, 1, d / 4]} />;
 }
 
-function BedModel({ w, d }) {
+function Nightstand({ position }) {
+  return (
+    <group position={position}>
+      {/* Stand */}
+      <mesh castShadow receiveShadow position={[0, 0.75, 0]}>
+        <boxGeometry args={[1.2, 1.5, 1.2]} />
+        <meshStandardMaterial color="#7b5a42" roughness={0.6} />
+      </mesh>
+      {/* Lamp Base */}
+      <mesh castShadow position={[0, 1.65, 0]}>
+        <cylinderGeometry args={[0.16, 0.22, 0.3, 12]} />
+        <meshStandardMaterial color="#c4a47c" roughness={0.4} />
+      </mesh>
+      {/* Lamp Shade with Warm Glow */}
+      <mesh castShadow position={[0, 2.05, 0]}>
+        <cylinderGeometry args={[0.28, 0.38, 0.55, 16]} />
+        <meshStandardMaterial
+          color="#fff4e0"
+          emissive="#ffcf87"
+          emissiveIntensity={0.45}
+          roughness={0.6}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function BedModel({ w, d, hasNightstands, hasRug }) {
   const frameH = 0.45;
   const mattressH = 0.45;
-  const headboardH = 2.1;
+  const headboardH = 2.2;
 
   return (
     <group>
+      {/* Area Rug */}
+      {hasRug && (
+        <mesh receiveShadow position={[0, 0.02, 0.8]}>
+          <boxGeometry args={[w + 2.4, 0.04, d + 2.2]} />
+          <meshStandardMaterial color="#cfc5b8" roughness={0.95} />
+        </mesh>
+      )}
+
       {/* Bed Frame */}
       <mesh castShadow receiveShadow position={[0, frameH / 2, 0]}>
         <boxGeometry args={[w, frameH, d]} />
@@ -40,8 +75,8 @@ function BedModel({ w, d }) {
 
       {/* Headboard */}
       <mesh castShadow receiveShadow position={[0, headboardH / 2, -d / 2 + 0.15]}>
-        <boxGeometry args={[w, headboardH, 0.3]} />
-        <meshStandardMaterial color="#573d2c" roughness={0.55} />
+        <boxGeometry args={[w + 0.3, headboardH, 0.32]} />
+        <meshStandardMaterial color="#8f7864" roughness={0.7} />
       </mesh>
 
       {/* Mattress */}
@@ -51,36 +86,50 @@ function BedModel({ w, d }) {
       </mesh>
 
       {/* Blanket / Duvet */}
-      <mesh castShadow receiveShadow position={[0, frameH + mattressH + 0.06, d * 0.15]}>
-        <boxGeometry args={[w - 0.25, 0.16, d * 0.6]} />
-        <meshStandardMaterial color="#b89f82" roughness={0.85} />
+      <mesh castShadow receiveShadow position={[0, frameH + mattressH + 0.06, d * 0.16]}>
+        <boxGeometry args={[w - 0.25, 0.16, d * 0.58]} />
+        <meshStandardMaterial color="#b8aa92" roughness={0.85} />
+      </mesh>
+
+      {/* Accent Throw Runner */}
+      <mesh castShadow position={[0, frameH + mattressH + 0.13, d * 0.35]}>
+        <boxGeometry args={[w - 0.22, 0.06, d * 0.18]} />
+        <meshStandardMaterial color="#8a7965" roughness={0.9} />
       </mesh>
 
       {/* Two Pillows */}
-      <mesh castShadow position={[-w * 0.22, frameH + mattressH + 0.15, -d / 2 + 0.9]}>
-        <boxGeometry args={[w * 0.36, 0.24, 0.9]} />
+      <mesh castShadow position={[-w * 0.22, frameH + mattressH + 0.16, -d / 2 + 0.9]}>
+        <boxGeometry args={[w * 0.36, 0.25, 0.9]} />
         <meshStandardMaterial color="#ffffff" roughness={0.7} />
       </mesh>
-      <mesh castShadow position={[w * 0.22, frameH + mattressH + 0.15, -d / 2 + 0.9]}>
-        <boxGeometry args={[w * 0.36, 0.24, 0.9]} />
+      <mesh castShadow position={[w * 0.22, frameH + mattressH + 0.16, -d / 2 + 0.9]}>
+        <boxGeometry args={[w * 0.36, 0.25, 0.9]} />
         <meshStandardMaterial color="#ffffff" roughness={0.7} />
       </mesh>
+
+      {/* Nightstands + Lamps */}
+      {hasNightstands && (
+        <>
+          <Nightstand position={[-w / 2 - 0.85, 0, -d / 2 + 0.8]} />
+          <Nightstand position={[w / 2 + 0.85, 0, -d / 2 + 0.8]} />
+        </>
+      )}
     </group>
   );
 }
 
-function SofaModel({ w, d }) {
-  const seatH = 0.9;
+function SofaModel({ w, d, isChaise }) {
+  const seatH = 0.88;
   const backH = 2.0;
-  const armW = 0.55;
+  const armW = 0.52;
   const innerW = Math.max(1, w - armW * 2);
 
   return (
     <group>
       {/* Base */}
       <mesh castShadow receiveShadow position={[0, 0.35, 0]}>
-        <boxGeometry args={[w, 0.5, d]} />
-        <meshStandardMaterial color="#5b5248" roughness={0.7} />
+        <boxGeometry args={[w, 0.45, d]} />
+        <meshStandardMaterial color="#685b4f" roughness={0.7} />
       </mesh>
 
       {/* Seat Cushions */}
@@ -89,9 +138,17 @@ function SofaModel({ w, d }) {
         <meshStandardMaterial color="#d4c7b8" roughness={0.85} />
       </mesh>
 
+      {/* L-Shaped Chaise Extension */}
+      {isChaise && (
+        <mesh castShadow receiveShadow position={[-w / 2 + 1.4, seatH, d / 2 + 1.1]}>
+          <boxGeometry args={[2.6, 0.55, 2.4]} />
+          <meshStandardMaterial color="#d4c7b8" roughness={0.85} />
+        </mesh>
+      )}
+
       {/* Backrest */}
       <mesh castShadow receiveShadow position={[0, backH / 2 + 0.2, -d / 2 + 0.3]}>
-        <boxGeometry args={[w, backH - 0.4, 0.6]} />
+        <boxGeometry args={[w, backH - 0.4, 0.58]} />
         <meshStandardMaterial color="#c4b5a3" roughness={0.85} />
       </mesh>
 
@@ -106,13 +163,85 @@ function SofaModel({ w, d }) {
       </mesh>
 
       {/* Accent Pillows */}
-      <mesh castShadow position={[-innerW * 0.32, seatH + 0.45, -d / 2 + 0.75]} rotation={[0.2, 0.25, 0]}>
+      <mesh castShadow position={[-innerW * 0.34, seatH + 0.45, -d / 2 + 0.72]} rotation={[0.2, 0.25, 0]}>
         <boxGeometry args={[0.8, 0.7, 0.25]} />
         <meshStandardMaterial color="#a67c52" roughness={0.8} />
       </mesh>
-      <mesh castShadow position={[innerW * 0.32, seatH + 0.45, -d / 2 + 0.75]} rotation={[0.2, -0.25, 0]}>
+      <mesh castShadow position={[innerW * 0.34, seatH + 0.45, -d / 2 + 0.72]} rotation={[0.2, -0.25, 0]}>
         <boxGeometry args={[0.8, 0.7, 0.25]} />
-        <meshStandardMaterial color="#a67c52" roughness={0.8} />
+        <meshStandardMaterial color="#b98b5b" roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+function ArmchairModel({ w, d }) {
+  return (
+    <group>
+      {/* Seat */}
+      <mesh castShadow receiveShadow position={[0, 0.65, 0.1]}>
+        <boxGeometry args={[w * 0.85, 0.65, d * 0.8]} />
+        <meshStandardMaterial color="#cbbba8" roughness={0.85} />
+      </mesh>
+      {/* Backrest */}
+      <mesh castShadow receiveShadow position={[0, 1.25, -d * 0.36]}>
+        <boxGeometry args={[w, 1.5, 0.45]} />
+        <meshStandardMaterial color="#baa894" roughness={0.85} />
+      </mesh>
+      {/* Armrests */}
+      <mesh castShadow position={[-w * 0.42, 1.0, 0]}>
+        <boxGeometry args={[0.38, 1.1, d * 0.85]} />
+        <meshStandardMaterial color="#baa894" roughness={0.85} />
+      </mesh>
+      <mesh castShadow position={[w * 0.42, 1.0, 0]}>
+        <boxGeometry args={[0.38, 1.1, d * 0.85]} />
+        <meshStandardMaterial color="#baa894" roughness={0.85} />
+      </mesh>
+    </group>
+  );
+}
+
+function CoffeeTableModel({ w, d, hasRug }) {
+  return (
+    <group>
+      {/* Textured Living Area Rug */}
+      {hasRug && (
+        <mesh receiveShadow position={[0, 0.02, 0]}>
+          <boxGeometry args={[9.2, 0.05, 8.6]} />
+          <meshStandardMaterial color="#a99985" roughness={0.98} />
+        </mesh>
+      )}
+      {/* Marble Top */}
+      <mesh castShadow receiveShadow position={[0, 1.05, 0]}>
+        <boxGeometry args={[w, 0.16, d]} />
+        <meshStandardMaterial color="#f2efe9" roughness={0.25} />
+      </mesh>
+      {/* Base */}
+      <mesh castShadow position={[0, 0.5, 0]}>
+        <boxGeometry args={[w * 0.72, 0.95, d * 0.68]} />
+        <meshStandardMaterial color="#594a3c" roughness={0.6} />
+      </mesh>
+      {/* Centerpiece */}
+      <mesh castShadow position={[0.3, 1.22, 0]}>
+        <cylinderGeometry args={[0.25, 0.2, 0.25, 12]} />
+        <meshStandardMaterial color="#4e6b48" roughness={0.7} />
+      </mesh>
+    </group>
+  );
+}
+
+function WardrobeModel({ w, d }) {
+  const h = 6.8;
+  return (
+    <group>
+      <mesh castShadow receiveShadow position={[0, h / 2, 0]}>
+        <boxGeometry args={[w, h, d]} />
+        <meshStandardMaterial color="#9c7c5b" roughness={0.55} />
+      </mesh>
+      {/* Door Seam */}
+      <mesh position={[0, h / 2, d / 2 + 0.01]}>
+        <boxGeometry args={[0.05, h - 0.2, 0.02]} />
+        <meshStandardMaterial color="#5c4632" />
       </mesh>
     </group>
   );
@@ -161,6 +290,12 @@ function TableModel({ w, d }) {
         <meshStandardMaterial color="#f0ece6" roughness={0.35} />
       </mesh>
 
+      {/* Centerpiece Tray */}
+      <mesh castShadow position={[0, tableH + 0.16, 0]}>
+        <boxGeometry args={[1.6, 0.12, 0.55]} />
+        <meshStandardMaterial color="#b69870" roughness={0.5} />
+      </mesh>
+
       {/* Four Legs */}
       {[
         [-legOffsetX, tableH / 2, -legOffsetZ],
@@ -174,13 +309,15 @@ function TableModel({ w, d }) {
         </mesh>
       ))}
 
-      {/* Dining Chairs */}
+      {/* 6 Dining Chairs */}
       {isDining && (
         <>
-          <Chair position={[-w * 0.25, 0, -d / 2 - 0.6]} rotation={0} />
-          <Chair position={[w * 0.25, 0, -d / 2 - 0.6]} rotation={0} />
-          <Chair position={[-w * 0.25, 0, d / 2 + 0.6]} rotation={Math.PI} />
-          <Chair position={[w * 0.25, 0, d / 2 + 0.6]} rotation={Math.PI} />
+          <Chair position={[-w * 0.24, 0, -d / 2 - 0.6]} rotation={0} />
+          <Chair position={[w * 0.24, 0, -d / 2 - 0.6]} rotation={0} />
+          <Chair position={[-w * 0.24, 0, d / 2 + 0.6]} rotation={Math.PI} />
+          <Chair position={[w * 0.24, 0, d / 2 + 0.6]} rotation={Math.PI} />
+          <Chair position={[-w / 2 - 0.6, 0, 0]} rotation={Math.PI / 2} />
+          <Chair position={[w / 2 + 0.6, 0, 0]} rotation={-Math.PI / 2} />
         </>
       )}
     </group>
@@ -223,9 +360,22 @@ export default function FurnitureModel({ item }) {
   const procedural = (() => {
     switch (item.type) {
       case "bed":
-        return <BedModel w={item.w} d={item.d} />;
+        return (
+          <BedModel
+            w={item.w}
+            d={item.d}
+            hasNightstands={item.hasNightstands}
+            hasRug={item.hasRug}
+          />
+        );
       case "sofa":
-        return <SofaModel w={item.w} d={item.d} />;
+        return <SofaModel w={item.w} d={item.d} isChaise={item.isChaise} />;
+      case "armchair":
+        return <ArmchairModel w={item.w} d={item.d} />;
+      case "coffeeTable":
+        return <CoffeeTableModel w={item.w} d={item.d} hasRug={item.hasRug} />;
+      case "wardrobe":
+        return <WardrobeModel w={item.w} d={item.d} />;
       case "table":
         return <TableModel w={item.w} d={item.d} />;
       case "appliance":
