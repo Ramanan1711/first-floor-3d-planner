@@ -21,7 +21,9 @@ function loadSavedConfig() {
 
 export default function App() {
   const [config, setConfig] = useState(loadSavedConfig);
+  const [mode, setMode] = useState("view");
   const [showLabels, setShowLabels] = useState(true);
+  const [showFrontElevation, setShowFrontElevation] = useState(true);
   const [selectedFurnitureId, setSelectedFurnitureId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState(() => {
@@ -94,28 +96,83 @@ export default function App() {
     [updateConfig]
   );
 
+  const isViewMode = mode === "view";
+
   return (
-    <div style={{ display: "flex", width: "100vw", height: "100vh", overflow: "hidden" }}>
-      <ControlSidebar
-        config={config}
-        setConfig={updateConfig}
-        showLabels={showLabels}
-        setShowLabels={setShowLabels}
-        selectedFurnitureId={selectedFurnitureId}
-        onSelectFurniture={setSelectedFurnitureId}
-        onRotateFurniture={handleRotateFurniture}
-        onDeleteFurniture={handleDeleteFurniture}
-        onSave={handleSave}
-        onReset={handleReset}
-        hasUnsavedChanges={hasUnsavedChanges}
-        lastSavedAt={lastSavedAt}
-      />
+    <div style={{ position: "relative", display: "flex", width: "100vw", height: "100vh", overflow: "hidden" }}>
+      {isViewMode ? (
+        <div
+          style={{
+            position: "absolute",
+            top: "16px",
+            left: "16px",
+            zIndex: 10,
+            display: "flex",
+            alignItems: "center",
+            gap: "12px",
+            padding: "10px 14px",
+            background: "rgba(13, 17, 23, 0.88)",
+            backdropFilter: "blur(8px)",
+            color: "#fff",
+            borderRadius: "8px",
+            border: "1px solid #30363d"
+          }}
+        >
+          <span style={{ fontWeight: "bold", fontSize: "14px", color: "#93c5fd" }}>View Mode</span>
+          <label style={{ fontSize: "13px", cursor: "pointer" }}>
+            <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Labels
+          </label>
+          <label style={{ fontSize: "13px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={showFrontElevation}
+              onChange={(e) => setShowFrontElevation(e.target.checked)}
+            />{" "}
+            Front Elevation
+          </label>
+          <button
+            onClick={() => setMode("edit")}
+            style={{
+              padding: "6px 12px",
+              background: "#f2b84b",
+              color: "#000",
+              fontWeight: "bold",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer"
+            }}
+          >
+            Switch to Edit
+          </button>
+        </div>
+      ) : (
+        <ControlSidebar
+          config={config}
+          setConfig={updateConfig}
+          mode={mode}
+          setMode={setMode}
+          showLabels={showLabels}
+          setShowLabels={setShowLabels}
+          showFrontElevation={showFrontElevation}
+          setShowFrontElevation={setShowFrontElevation}
+          selectedFurnitureId={selectedFurnitureId}
+          onSelectFurniture={setSelectedFurnitureId}
+          onRotateFurniture={handleRotateFurniture}
+          onDeleteFurniture={handleDeleteFurniture}
+          onSave={handleSave}
+          onReset={handleReset}
+          hasUnsavedChanges={hasUnsavedChanges}
+          lastSavedAt={lastSavedAt}
+        />
+      )}
       <main style={{ flex: 1, height: "100%" }}>
         <HouseScene
           config={config}
+          isViewMode={isViewMode}
           showLabels={showLabels}
-          selectedFurnitureId={selectedFurnitureId}
-          onSelectFurniture={setSelectedFurnitureId}
+          showFrontElevation={showFrontElevation}
+          selectedFurnitureId={isViewMode ? null : selectedFurnitureId}
+          onSelectFurniture={isViewMode ? () => {} : setSelectedFurnitureId}
           onMoveFurniture={handleMoveFurniture}
         />
       </main>

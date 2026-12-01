@@ -47,10 +47,10 @@ export function WindowFrame({ position, rotation = [0, 0, 0], width = 6, height 
         <meshStandardMaterial color="#6e4b32" roughness={0.5} />
       </mesh>
 
-      {/* Horizontal Mullions */}
-      {[-height * 0.25, 0, height * 0.25].map((y, idx) => (
-        <mesh key={idx} position={[0, y, 0]}>
-          <boxGeometry args={[width - 0.3, 0.14, 0.18]} />
+      {/* Vertical Mullions */}
+      {[-width * 0.25, 0, width * 0.25].map((x, idx) => (
+        <mesh key={idx} position={[x, 0, 0]}>
+          <boxGeometry args={[0.14, height - 0.3, 0.18]} />
           <meshStandardMaterial color="#7d563a" roughness={0.5} />
         </mesh>
       ))}
@@ -61,31 +61,161 @@ export function WindowFrame({ position, rotation = [0, 0, 0], width = 6, height 
         <meshStandardMaterial
           color="#a8cde0"
           transparent
-          opacity={0.32}
-          roughness={0.1}
-          metalness={0.2}
+          opacity={0.22}
+          roughness={0.08}
+          metalness={0.15}
+          depthWrite={false}
+          side={2}
         />
       </mesh>
     </group>
   );
 }
 
-export function OpenDoor({ position, rotation = [0, 0, 0], width = 2.8, height = 7.2 }) {
+export function SlidingGlassDoor({
+  position,
+  rotation = [0, 0, 0],
+  width = 4.4,
+  height = 7.4,
+  defaultOpen = true
+}) {
+  const [isOpen, setIsOpen] = React.useState(defaultOpen);
+  const frameThick = 0.22;
+  const panelW = (width - frameThick * 2) / 2 + 0.1;
+  const panelH = height - frameThick * 2;
+  const slideOffset = isOpen ? panelW * 0.72 : 0;
+
+  return (
+    <group
+      position={position}
+      rotation={rotation}
+      onClick={(e) => {
+        e.stopPropagation();
+        setIsOpen((prev) => !prev);
+      }}
+    >
+      {/* Outer Track Frame */}
+      <mesh castShadow position={[0, height / 2 - frameThick / 2, 0]}>
+        <boxGeometry args={[width, frameThick, 0.34]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.5} />
+      </mesh>
+      <mesh castShadow position={[0, -height / 2 + frameThick / 2, 0]}>
+        <boxGeometry args={[width, frameThick, 0.34]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.5} />
+      </mesh>
+      <mesh castShadow position={[-width / 2 + frameThick / 2, 0, 0]}>
+        <boxGeometry args={[frameThick, height, 0.34]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.5} />
+      </mesh>
+      <mesh castShadow position={[width / 2 - frameThick / 2, 0, 0]}>
+        <boxGeometry args={[frameThick, height, 0.34]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.5} />
+      </mesh>
+
+      {/* Fixed Glass Panel (Left) */}
+      <group position={[-(width - frameThick * 2) / 4, 0, -0.05]}>
+        <mesh>
+          <planeGeometry args={[panelW, panelH]} />
+          <meshStandardMaterial
+            color="#c5e6f5"
+            transparent
+            opacity={0.24}
+            roughness={0.08}
+            metalness={0.15}
+            depthWrite={false}
+          />
+        </mesh>
+        {/* Slim Vertical Stiles */}
+        <mesh position={[-panelW / 2 + 0.05, 0, 0]}>
+          <boxGeometry args={[0.1, panelH, 0.08]} />
+          <meshStandardMaterial color="#6e4b32" roughness={0.45} />
+        </mesh>
+        <mesh position={[panelW / 2 - 0.05, 0, 0]}>
+          <boxGeometry args={[0.1, panelH, 0.08]} />
+          <meshStandardMaterial color="#6e4b32" roughness={0.45} />
+        </mesh>
+      </group>
+
+      {/* Sliding Glass Panel (Right, slides left when open) */}
+      <group position={[(width - frameThick * 2) / 4 - slideOffset, 0, 0.05]}>
+        <mesh>
+          <planeGeometry args={[panelW, panelH]} />
+          <meshStandardMaterial
+            color="#c5e6f5"
+            transparent
+            opacity={0.24}
+            roughness={0.08}
+            metalness={0.15}
+            depthWrite={false}
+          />
+        </mesh>
+        {/* Slim Vertical Stiles */}
+        <mesh position={[-panelW / 2 + 0.05, 0, 0]}>
+          <boxGeometry args={[0.1, panelH, 0.08]} />
+          <meshStandardMaterial color="#6e4b32" roughness={0.45} />
+        </mesh>
+        <mesh position={[panelW / 2 - 0.05, 0, 0]}>
+          <boxGeometry args={[0.1, panelH, 0.08]} />
+          <meshStandardMaterial color="#6e4b32" roughness={0.45} />
+        </mesh>
+        {/* Sliding Handle */}
+        <mesh position={[-panelW / 2 + 0.16, -0.4, 0.07]}>
+          <boxGeometry args={[0.06, 0.7, 0.06]} />
+          <meshStandardMaterial color="#d1d5db" metalness={0.8} roughness={0.2} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+export function OpenDoor({
+  position,
+  rotation = [0, 0, 0],
+  width = 2.8,
+  height = 7.2,
+  defaultOpen = true,
+  doorColor = "#8f6a4a"
+}) {
+  const [isOpen, setIsOpen] = React.useState(defaultOpen);
+  const jambThick = 0.16;
+
   return (
     <group position={position} rotation={rotation}>
-      {/* Door Frame */}
-      <mesh position={[0, height / 2, 0]}>
-        <boxGeometry args={[width, 0.2, 0.45]} />
+      {/* Top Header Trim */}
+      <mesh position={[0, height - jambThick / 2, 0]}>
+        <boxGeometry args={[width, jambThick, 0.5]} />
         <meshStandardMaterial color="#5c402c" roughness={0.6} />
       </mesh>
-      {/* Angled Open Door Leaf */}
-      <group position={[-width / 2 + 0.1, 0, 0]} rotation={[0, 0.85, 0]}>
-        <mesh castShadow position={[width / 2 - 0.1, height / 2, 0]}>
-          <boxGeometry args={[width - 0.2, height - 0.1, 0.14]} />
-          <meshStandardMaterial color="#8f6a4a" roughness={0.55} />
+      {/* Left Jamb */}
+      <mesh position={[-width / 2 + jambThick / 2, height / 2, 0]}>
+        <boxGeometry args={[jambThick, height, 0.5]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.6} />
+      </mesh>
+      {/* Right Jamb */}
+      <mesh position={[width / 2 - jambThick / 2, height / 2, 0]}>
+        <boxGeometry args={[jambThick, height, 0.5]} />
+        <meshStandardMaterial color="#5c402c" roughness={0.6} />
+      </mesh>
+
+      {/* Hinged Door Leaf (click to toggle open/closed) */}
+      <group
+        position={[-width / 2 + jambThick, 0, 0]}
+        rotation={[0, isOpen ? 0.95 : 0, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsOpen((prev) => !prev);
+        }}
+      >
+        <mesh castShadow position={[(width - jambThick * 2) / 2, (height - jambThick) / 2, 0]}>
+          <boxGeometry args={[width - jambThick * 2, height - jambThick, 0.14]} />
+          <meshStandardMaterial color={doorColor} roughness={0.55} />
         </mesh>
-        {/* Handle */}
-        <mesh position={[width - 0.5, 3.4, 0.1]}>
+        {/* Brass Handle */}
+        <mesh position={[width - jambThick * 2 - 0.3, 3.4, 0.1]}>
+          <sphereGeometry args={[0.1, 10, 10]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
+        </mesh>
+        <mesh position={[width - jambThick * 2 - 0.3, 3.4, -0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
           <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
         </mesh>
@@ -130,39 +260,74 @@ export function FlutedWall({ position, width = 10.6, height = 9.5 }) {
 }
 
 export function StaircaseDetails({ width, depth }) {
-  const steps = 12;
-  const stairWidth = width * 0.62;
-  const stepRun = stairWidth / steps;
-  const totalRise = 6.5;
-  const stepRise = totalRise / steps;
+  const flightSteps = 6;
+  const landingW = 2.8;
+  const flightLen = width * 0.55;
+  const stepRun = flightLen / flightSteps;
+  const midRise = 3.2;
+  const topRise = 6.4;
+  const stepRise1 = midRise / flightSteps;
+  const stepRise2 = (topRise - midRise) / flightSteps;
+  const startX = -width / 2 + landingW;
+  const flightD = 2.1;
 
   return (
     <group>
-      {/* Steps climbing right-to-left */}
-      {Array.from({ length: steps }).map((_, i) => {
-        const h = (i + 1) * stepRise;
-        const x = -width / 2 + stairWidth - i * stepRun - stepRun / 2;
+      {/* Flight 1: Climbs leftward (-X) along the south side up to the left landing */}
+      {Array.from({ length: flightSteps }).map((_, i) => {
+        const h = (i + 1) * stepRise1;
+        const x = startX + flightLen - i * stepRun - stepRun / 2;
         return (
-          <mesh key={i} castShadow receiveShadow position={[x, h / 2, 0.4]}>
-            <boxGeometry args={[stepRun + 0.04, h, depth - 1.4]} />
+          <mesh key={`f1-${i}`} castShadow receiveShadow position={[x, h / 2, 1.25]}>
+            <boxGeometry args={[stepRun + 0.04, h, flightD]} />
             <meshStandardMaterial color={i % 2 === 0 ? "#b8b2aa" : "#aba49c"} roughness={0.75} />
           </mesh>
         );
       })}
 
-      {/* Center Handrail */}
+      {/* Left-Side Turn Landing */}
       <mesh
         castShadow
-        position={[-width / 2 + stairWidth / 2, totalRise / 2 + 1.4, 0.4]}
-        rotation={[0, 0, -Math.atan2(totalRise, stairWidth)]}
+        receiveShadow
+        position={[-width / 2 + landingW / 2 + 0.2, midRise / 2, 0]}
       >
-        <boxGeometry args={[Math.hypot(stairWidth, totalRise), 0.12, 0.12]} />
+        <boxGeometry args={[landingW, midRise, depth - 1.2]} />
+        <meshStandardMaterial color="#b3aca4" roughness={0.75} />
+      </mesh>
+
+      {/* Flight 2: Turns on the left and climbs rightward (+X) up toward the Hall */}
+      {Array.from({ length: flightSteps }).map((_, i) => {
+        const h = midRise + (i + 1) * stepRise2;
+        const x = startX + i * stepRun + stepRun / 2;
+        return (
+          <mesh key={`f2-${i}`} castShadow receiveShadow position={[x, h / 2, -1.25]}>
+            <boxGeometry args={[stepRun + 0.04, h, flightD]} />
+            <meshStandardMaterial color={i % 2 === 0 ? "#c2bcb4" : "#b5aea6"} roughness={0.75} />
+          </mesh>
+        );
+      })}
+
+      {/* Center Handrail between Flight 1 and Flight 2 */}
+      <mesh
+        castShadow
+        position={[startX + flightLen / 2, midRise / 2 + 1.3, 0]}
+        rotation={[0, 0, -Math.atan2(midRise, flightLen)]}
+      >
+        <boxGeometry args={[Math.hypot(flightLen, midRise), 0.12, 0.12]} />
+        <meshStandardMaterial color="#2f3338" metalness={0.6} roughness={0.3} />
+      </mesh>
+      <mesh
+        castShadow
+        position={[startX + flightLen / 2, (midRise + topRise) / 2 + 1.3, -0.15]}
+        rotation={[0, 0, Math.atan2(topRise - midRise, flightLen)]}
+      >
+        <boxGeometry args={[Math.hypot(flightLen, topRise - midRise), 0.12, 0.12]} />
         <meshStandardMaterial color="#2f3338" metalness={0.6} roughness={0.3} />
       </mesh>
 
       {/* Woven Entry Doormat */}
       <mesh receiveShadow position={[width * 0.2, 0.18, depth / 2 - 1.1]}>
-        <boxGeometry args={[2.8, 0.08, 1.6]} />
+        <boxGeometry args={[2.8, 0.08, 1.4]} />
         <meshStandardMaterial color="#7a5836" roughness={0.95} />
       </mesh>
     </group>
@@ -175,13 +340,13 @@ export function KitchenDetails({ width, depth }) {
 
   return (
     <group>
-      {/* Top Peninsula Counter */}
-      <mesh castShadow receiveShadow position={[0.8, counterH / 2, -depth / 2 + 1.2]}>
-        <boxGeometry args={[width - 1.8, counterH, counterD]} />
+      {/* Top Counter (clear of the Dining-to-Kitchen door on the left) */}
+      <mesh castShadow receiveShadow position={[1.8, counterH / 2, -depth / 2 + 1.4]}>
+        <boxGeometry args={[width - 4.0, counterH, counterD]} />
         <meshStandardMaterial color="#4e545b" roughness={0.5} />
       </mesh>
-      <mesh receiveShadow position={[0.8, counterH + 0.08, -depth / 2 + 1.2]}>
-        <boxGeometry args={[width - 1.7, 0.16, counterD + 0.1]} />
+      <mesh receiveShadow position={[1.8, counterH + 0.08, -depth / 2 + 1.4]}>
+        <boxGeometry args={[width - 3.9, 0.16, counterD + 0.1]} />
         <meshStandardMaterial color="#d4d7db" roughness={0.25} />
       </mesh>
 

@@ -3,8 +3,12 @@ import React, { useState } from "react";
 export default function ControlSidebar({
   config,
   setConfig,
+  mode,
+  setMode,
   showLabels,
   setShowLabels,
+  showFrontElevation,
+  setShowFrontElevation,
   selectedFurnitureId,
   onSelectFurniture,
   onRotateFurniture,
@@ -68,7 +72,40 @@ export default function ControlSidebar({
 
   return (
     <aside style={{ width: "320px", padding: "20px", background: "#0d1117", color: "#fff", overflowY: "auto" }}>
-      <h2 style={{ marginTop: 0, marginBottom: "12px" }}>3D Floor Plan Customizer</h2>
+      <h2 style={{ marginTop: 0, marginBottom: "10px" }}>3D Floor Plan Customizer</h2>
+
+      <div style={{ display: "flex", gap: "6px", marginBottom: "12px" }}>
+        <button
+          onClick={() => setMode("view")}
+          style={{
+            flex: 1,
+            padding: "8px",
+            background: mode === "view" ? "#1f6feb" : "#21262d",
+            color: "#fff",
+            fontWeight: "bold",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer"
+          }}
+        >
+          View Mode
+        </button>
+        <button
+          onClick={() => setMode("edit")}
+          style={{
+            flex: 1,
+            padding: "8px",
+            background: mode === "edit" ? "#1f6feb" : "#21262d",
+            color: "#fff",
+            fontWeight: "bold",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer"
+          }}
+        >
+          Edit Mode
+        </button>
+      </div>
 
       <div style={{ marginBottom: "16px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
         <div style={{ display: "flex", gap: "8px", marginBottom: "6px" }}>
@@ -108,8 +145,17 @@ export default function ControlSidebar({
         </div>
       </div>
 
-      <label style={{ display: "block", marginBottom: "12px" }}>
+      <label style={{ display: "block", marginBottom: "8px" }}>
         <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Show Room Labels
+      </label>
+
+      <label style={{ display: "block", marginBottom: "14px" }}>
+        <input
+          type="checkbox"
+          checked={showFrontElevation}
+          onChange={(e) => setShowFrontElevation(e.target.checked)}
+        />{" "}
+        Show Front Elevation
       </label>
 
       <label style={{ display: "block", marginBottom: "6px" }}>Select Room to Edit:</label>

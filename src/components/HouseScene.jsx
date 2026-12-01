@@ -2,9 +2,11 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, Text, Environment } from "@react-three/drei";
 import FurnitureModel from "./FurnitureModels";
+import FrontElevation from "./FrontElevation";
 import {
   PottedPlant,
   WindowFrame,
+  SlidingGlassDoor,
   OpenDoor,
   WallTV,
   FlutedWall,
@@ -15,6 +17,7 @@ import {
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
+const FIRST_FLOOR_Y = 10;
 const FLOOR_TOP_Y = 0.15;
 
 function WallSegment({ position, size, color = "#efeae1" }) {
@@ -23,6 +26,159 @@ function WallSegment({ position, size, color = "#efeae1" }) {
       <boxGeometry args={size} />
       <meshStandardMaterial color={color} roughness={0.75} />
     </mesh>
+  );
+}
+
+function WallWithOpenings({
+  wallLength,
+  wallHeight,
+  wallThickness = 0.4,
+  openings = [],
+  position = [0, 0, 0],
+  rotation = [0, 0, 0]
+}) {
+  const halfWall = wallLength / 2;
+  const sorted = [...openings].sort((a, b) => a.offset - b.offset);
+
+  const segments = [];
+  let cursor = -halfWall;
+
+  sorted.forEach((op, idx) => {
+    const left = op.offset - op.width / 2;
+    const right = op.offset + op.width / 2;
+    const segLen = left - cursor;
+    if (segLen > 0.05) {
+      segments.push(
+        <WallSegment
+          key={`seg-${idx}`}
+          position={[cursor + segLen / 2, wallHeight / 2, 0]}
+          size={[segLen, wallHeight, wallThickness]}
+        />
+      );
+    }
+    const opHeight = op.height ?? 7.2;
+    const sillH = op.sillHeight ?? 0;
+    const topEdge = sillH + opHeight;
+    if (sillH > 0.05) {
+      segments.push(
+        <WallSegment
+          key={`sill-${idx}`}
+          position={[op.offset, sillH / 2, 0]}
+          size={[op.width, sillH, wallThickness]}
+        />
+      );
+    }
+    const lintelH = Math.max(0, wallHeight - topEdge);
+    if (lintelH > 0.05) {
+      segments.push(
+        <WallSegment
+          key={`lintel-${idx}`}
+          position={[op.offset, topEdge + lintelH / 2, 0]}
+          size={[op.width, lintelH, wallThickness]}
+        />
+      );
+    }
+    if (op.type === "door") {
+      segments.push(
+        <OpenDoor
+          key={`door-${idx}`}
+          position={[op.offset, 0.15, 0]}
+          width={op.width}
+          height={opHeight}
+          doorColor={op.doorColor ?? "#8f6a4a"}
+          defaultOpen={op.defaultOpen ?? true}
+        />
+      );
+    } else if (op.type === "glassDoor") {
+      segments.push(
+        <SlidingGlassDoor
+          key={`glass-${idx}`}
+          position={[op.offset, opHeight / 2 + 0.15, 0]}
+          width={op.width}
+          height={opHeight}
+        />
+      );
+    } else if (op.type === "window") {
+      segments.push(
+        <WindowFrame
+          key={`win-${idx}`}
+          position={[op.offset, sillH + opHeight / 2, 0]}
+          width={op.width}
+          height={opHeight}
+        />
+      );
+    }
+    cursor = Math.max(cursor, right);
+  });
+
+  const tailLen = halfWall - cursor;
+  if (tailLen > 0.05) {
+    segments.push(
+      <WallSegment
+        key="seg-tail"
+        position={[cursor + tailLen / 2, wallHeight / 2, 0]}
+        size={[tailLen, wallHeight, wallThickness]}
+      />
+    );
+  }
+
+  return (
+    <group position={position} rotation={rotation}>
+      {segments}
+    </group>
+  );
+}
+
+function WallWithDoorway({
+  wallLength,
+  wallHeight,
+  wallThickness = 0.4,
+  doorOffset = 0,
+  doorWidth = 2.8,
+  doorHeight = 7.2,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  doorColor = "#8f6a4a",
+  defaultOpen = true,
+  showDoor = true
+}) {
+  const halfWall = wallLength / 2;
+  const doorLeft = doorOffset - doorWidth / 2;
+  const doorRight = doorOffset + doorWidth / 2;
+  const leftLen = Math.max(0, doorLeft - -halfWall);
+  const rightLen = Math.max(0, halfWall - doorRight);
+  const lintelH = Math.max(0, wallHeight - doorHeight);
+
+  return (
+    <group position={position} rotation={rotation}>
+      {leftLen > 0.05 && (
+        <WallSegment
+          position={[-halfWall + leftLen / 2, wallHeight / 2, 0]}
+          size={[leftLen, wallHeight, wallThickness]}
+        />
+      )}
+      {rightLen > 0.05 && (
+        <WallSegment
+          position={[doorRight + rightLen / 2, wallHeight / 2, 0]}
+          size={[rightLen, wallHeight, wallThickness]}
+        />
+      )}
+      {lintelH > 0.05 && (
+        <WallSegment
+          position={[doorOffset, doorHeight + lintelH / 2, 0]}
+          size={[doorWidth, lintelH, wallThickness]}
+        />
+      )}
+      {showDoor && (
+        <OpenDoor
+          position={[doorOffset, 0.15, 0]}
+          width={doorWidth}
+          height={doorHeight}
+          doorColor={doorColor}
+          defaultOpen={defaultOpen}
+        />
+      )}
+    </group>
   );
 }
 
@@ -46,34 +202,138 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
       </mesh>
 
       {/* Perimeter Walls (tailored per room for doorways, windows & open-plan flow) */}
-      {!isBalcony && !isDining && !isKitchen && (
+      {!isBalcony && !isDining && !isKitchen && !isHall && !isStaircase && !isMaster && !isBed2 && (
         <WallSegment
           position={[0, wallHeight / 2, -depth / 2]}
           size={[width, wallHeight, wallT]}
         />
       )}
 
-      {/* Dining North Wall (with doorway opening into Bedroom 2) */}
-      {isDining && (
-        <WallSegment
-          position={[-width / 2 + 1.4, wallHeight / 2, -depth / 2]}
-          size={[2.8, wallHeight, wallT]}
+      {/* Bedroom 2 North Wall with Bathroom Doorway + Balcony Glass Door */}
+      {isBed2 && (
+        <WallWithOpenings
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[0, 0, -depth / 2]}
+          openings={[
+            { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 },
+            { type: "glassDoor", offset: width / 2 - 2.0, width: 3.6, height: 7.4 }
+          ]}
         />
       )}
 
-      {/* Left (West) Wall */}
-      {!isDining && !isBalcony && (
+      {/* Master Bedroom North Wall with Balcony Glass Door + Bathroom Doorway */}
+      {isMaster && (
+        <WallWithOpenings
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[0, 0, -depth / 2]}
+          openings={[
+            { type: "glassDoor", offset: -width / 2 + 2.6, width: 4.4, height: 7.4 },
+            { type: "door", offset: -1.4, width: 2.6, height: 7.2 }
+          ]}
+        />
+      )}
+
+      {/* Hall North Wall with Master Bedroom Doorway */}
+      {isHall && (
+        <WallWithDoorway
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          doorOffset={width / 2 - 2.4}
+          doorWidth={2.8}
+          position={[0, 0, -depth / 2]}
+        />
+      )}
+
+      {/* Kitchen North Wall (between Dining and Kitchen) with Doorway */}
+      {isKitchen && (
+        <WallWithDoorway
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          doorOffset={-width / 2 + 2.2}
+          doorWidth={2.8}
+          position={[0, 0, -depth / 2]}
+        />
+      )}
+
+      {/* Dining North Wall (closed solid wall) */}
+      {isDining && (
+        <WallSegment
+          position={[0, wallHeight / 2, -depth / 2]}
+          size={[width, wallHeight, wallT]}
+        />
+      )}
+
+      {/* Left (West) Wall (Dining is open-plan; Bedroom 2 has door; Hall & Staircase have windows) */}
+      {!isDining && !isBalcony && !isBed2 && !isHall && !isStaircase && (
         <WallSegment
           position={[-width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
         />
       )}
 
-      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining) */}
-      {!isHall && !isBalcony && (
+      {isStaircase && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[-width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: 0, width: 3.8, height: 4.8, sillHeight: 3.4 }
+          ]}
+        />
+      )}
+
+      {isHall && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[-width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: -1, width: 9.5, height: 6.2, sillHeight: 1.7 }
+          ]}
+        />
+      )}
+
+      {isBed2 && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[-width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "door", offset: 5.2, width: 2.8, height: 7.2 }
+          ]}
+        />
+      )}
+
+      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining; Dining has transparent window) */}
+      {!isHall && !isBalcony && !isDining && (
         <WallSegment
           position={[width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
+        />
+      )}
+
+      {isDining && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          position={[width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: 0, width: 6.8, height: 6.2, sillHeight: 1.7 }
+          ]}
         />
       )}
 
@@ -96,47 +356,35 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
       {/* Room-Specific Architectural Details */}
       {isHall && (
         <>
-          {/* West Window + Corner Plants */}
-          <WindowFrame
-            position={[-width / 2 + 0.1, 4.8, 1]}
-            rotation={[0, Math.PI / 2, 0]}
-            width={9.5}
-            height={6.2}
-          />
+          {/* Corner Plants */}
           <PottedPlant position={[-width / 2 + 1.0, 0.15, -depth / 2 + 1.2]} scale={0.9} />
           <PottedPlant position={[-width / 2 + 1.0, 0.15, 7.2]} scale={0.85} />
 
           {/* North Wall TV & Console */}
           <WallTV position={[-2.2, 0.15, -depth / 2 + 0.35]} width={4.2} />
-
-          {/* Open Doorway into Master Bedroom */}
-          <OpenDoor position={[width / 2 - 2.2, 0.15, -depth / 2]} />
         </>
       )}
 
       {isDining && (
         <>
-          {/* East Window + Corner Plants */}
-          <WindowFrame
-            position={[width / 2 - 0.1, 4.8, 0]}
-            rotation={[0, -Math.PI / 2, 0]}
-            width={6.8}
-            height={6.2}
-          />
+          {/* Corner Plants */}
           <PottedPlant position={[width / 2 - 1.0, 0.15, -depth / 2 + 1.1]} scale={0.85} />
           <PottedPlant position={[width / 2 - 1.0, 0.15, depth / 2 - 1.1]} scale={0.85} />
-
-          {/* Open Doorway into Bedroom 2 */}
-          <OpenDoor position={[-width / 2 + 3.8, 0.15, -depth / 2]} />
         </>
       )}
 
       {isStaircase && (
         <>
-          {/* Half-wall separating Hall sofa from Staircase */}
-          <WallSegment
-            position={[-width * 0.12, 2.2, -depth / 2]}
-            size={[width * 0.76, 4.4, 0.35]}
+          {/* Connecting wall between Staircase and Hall with Main Hall Entrance Door next to staircase end */}
+          <WallWithDoorway
+            wallLength={width}
+            wallHeight={wallHeight}
+            wallThickness={wallT}
+            doorOffset={width * 0.36}
+            doorWidth={3.2}
+            doorHeight={7.6}
+            doorColor="#6e472b"
+            position={[0, 0, -depth / 2]}
           />
           <StaircaseDetails width={width} depth={depth} />
         </>
@@ -154,14 +402,6 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
             rotation={[0, -Math.PI / 2, 0]}
             width={3.6}
           />
-          {/* Sliding Glass Door to Master Balcony */}
-          <WindowFrame
-            position={[-width / 2 + 2.8, 4.4, -depth / 2 + 0.1]}
-            width={4.6}
-            height={7.4}
-          />
-          {/* Door into Master Bathroom */}
-          <OpenDoor position={[width / 2 - 2.4, 0.15, -depth / 2]} />
         </>
       )}
 
@@ -172,14 +412,6 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
             position={[-width / 2 + 0.35, 0.15, 0]}
             rotation={[0, Math.PI / 2, 0]}
             width={3.4}
-          />
-          {/* Door into Bed 2 Bathroom */}
-          <OpenDoor position={[-width / 2 + 2.4, 0.15, -depth / 2]} />
-          {/* Sliding Glass Door to Bed 2 Balcony */}
-          <WindowFrame
-            position={[width / 2 - 2.6, 4.4, -depth / 2 + 0.1]}
-            width={4.4}
-            height={7.4}
           />
         </>
       )}
@@ -205,11 +437,13 @@ function RoomBox({ roomKey, room, wallHeight, showLabels }) {
   );
 }
 
-function FurnitureItem({ item, isSelected, isDragging, onStartDrag }) {
+function FurnitureItem({ item, isViewMode, isSelected, isDragging, onStartDrag }) {
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
-    if (isDragging) {
+    if (isViewMode) {
+      document.body.style.cursor = "auto";
+    } else if (isDragging) {
       document.body.style.cursor = "grabbing";
     } else if (hovered) {
       document.body.style.cursor = "grab";
@@ -219,21 +453,24 @@ function FurnitureItem({ item, isSelected, isDragging, onStartDrag }) {
     return () => {
       document.body.style.cursor = "auto";
     };
-  }, [hovered, isDragging]);
+  }, [hovered, isDragging, isViewMode]);
 
   return (
     <group
       position={[item.x, FLOOR_TOP_Y, item.z]}
       rotation={[0, item.rotation, 0]}
       onPointerOver={(e) => {
+        if (isViewMode) return;
         e.stopPropagation();
         setHovered(true);
       }}
       onPointerOut={(e) => {
+        if (isViewMode) return;
         e.stopPropagation();
         setHovered(false);
       }}
       onPointerDown={(e) => {
+        if (isViewMode) return;
         e.stopPropagation();
         onStartDrag(item.id, e);
       }}
@@ -241,7 +478,7 @@ function FurnitureItem({ item, isSelected, isDragging, onStartDrag }) {
       <FurnitureModel item={item} />
 
       {/* Selection / Hover Highlight Ring */}
-      {(isSelected || hovered) && (
+      {!isViewMode && (isSelected || hovered) && (
         <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry
             args={[
@@ -263,7 +500,9 @@ function FurnitureItem({ item, isSelected, isDragging, onStartDrag }) {
 
 export default function HouseScene({
   config,
+  isViewMode = false,
   showLabels,
+  showFrontElevation,
   selectedFurnitureId,
   onSelectFurniture,
   onMoveFurniture
@@ -302,7 +541,7 @@ export default function HouseScene({
   return (
     <Canvas
       shadows
-      camera={{ position: [4, 42, 34], fov: 44 }}
+      camera={{ position: [6, 46, 42], fov: 44 }}
       style={{ background: "#171e28" }}
       onPointerMissed={() => {
         if (!draggingId) onSelectFurniture(null);
@@ -319,41 +558,47 @@ export default function HouseScene({
       <Environment preset="apartment" />
 
       <group position={[HOUSE_OFFSET_X, 0, 0]}>
-        {Object.entries(config.rooms).map(([key, room]) => (
-          <RoomBox
-            key={key}
-            roomKey={key}
-            room={room}
-            wallHeight={config.wallHeight}
-            showLabels={showLabels}
-          />
-        ))}
+        {/* First Floor Plan elevated to y = 10 above Ground Floor */}
+        <group position={[0, FIRST_FLOOR_Y, 0]}>
+          {Object.entries(config.rooms).map(([key, room]) => (
+            <RoomBox
+              key={key}
+              roomKey={key}
+              room={room}
+              wallHeight={config.wallHeight}
+              showLabels={showLabels}
+            />
+          ))}
 
-        {config.furniture.map((item) => (
-          <FurnitureItem
-            key={item.id}
-            item={item}
-            isSelected={selectedFurnitureId === item.id}
-            isDragging={draggingId === item.id}
-            onStartDrag={handleStartDrag}
-          />
-        ))}
+          {config.furniture.map((item) => (
+            <FurnitureItem
+              key={item.id}
+              item={item}
+              isViewMode={isViewMode}
+              isSelected={selectedFurnitureId === item.id}
+              isDragging={draggingId === item.id}
+              onStartDrag={handleStartDrag}
+            />
+          ))}
 
-        {/* Invisible floor plane to capture smooth drag movements */}
-        {draggingId && (
-          <mesh
-            position={[0, FLOOR_TOP_Y, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            onPointerMove={handlePlanePointerMove}
-            onPointerUp={(e) => {
-              e.stopPropagation();
-              stopDragging();
-            }}
-          >
-            <planeGeometry args={[200, 200]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        )}
+          {/* Invisible floor plane at first-floor level to capture smooth drag movements */}
+          {draggingId && (
+            <mesh
+              position={[0, FLOOR_TOP_Y, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              onPointerMove={handlePlanePointerMove}
+              onPointerUp={(e) => {
+                e.stopPropagation();
+                stopDragging();
+              }}
+            >
+              <planeGeometry args={[200, 200]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
+          )}
+        </group>
+
+        {showFrontElevation && <FrontElevation />}
       </group>
 
       <OrbitControls
