@@ -305,7 +305,183 @@ function CoffeeTableModel({ w, d, hasRug }) {
   );
 }
 
-function WardrobeModel({ w, d }) {
+function WardrobeModel({ w, d, isLuxuryVanity = false }) {
+  if (isLuxuryVanity) {
+    const h = 8.4;
+    const vanityW = w * 0.26;
+    const wardW = w - vanityW;
+    const vanityX = -w / 2 + vanityW / 2;
+    const wardX = -w / 2 + vanityW + wardW / 2;
+    const bayW = wardW / 3;
+    const loftH = 2.0;
+    const mainH = h - loftH;
+    const taupe = "#9b8c7e";
+    const cream = "#ebe4d8";
+    const gold = "#d4af37";
+
+    return (
+      <group>
+        {/* === LEFT VANITY & BACKLIT MIRROR BAY === */}
+        <group position={[vanityX, 0, 0]}>
+          {/* Back & Left Frame */}
+          <mesh castShadow receiveShadow position={[0, h / 2, -d / 2 + 0.1]}>
+            <boxGeometry args={[vanityW, h, 0.2]} />
+            <meshStandardMaterial color={taupe} roughness={0.6} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[-vanityW / 2 + 0.08, h / 2, 0]}>
+            <boxGeometry args={[0.16, h, d]} />
+            <meshStandardMaterial color={taupe} roughness={0.6} />
+          </mesh>
+          {/* Top Canopy with Recessed Spotlight */}
+          <mesh castShadow position={[0, h - 0.15, 0]}>
+            <boxGeometry args={[vanityW, 0.3, d]} />
+            <meshStandardMaterial color={taupe} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, h - 0.31, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.12, 0.12, 0.04, 12]} />
+            <meshStandardMaterial color="#fff7e6" emissive="#ffd580" emissiveIntensity={1.6} />
+          </mesh>
+
+          {/* Full-Height Mirror + Warm LED Backlight Frame */}
+          <mesh position={[0, 5.4, -d / 2 + 0.24]}>
+            <boxGeometry args={[vanityW - 0.36, 5.2, 0.05]} />
+            <meshStandardMaterial color="#cfe0ea" metalness={0.85} roughness={0.1} />
+          </mesh>
+          {/* LED Strip Frame */}
+          <mesh position={[0, 8.0, -d / 2 + 0.24]}>
+            <boxGeometry args={[vanityW - 0.28, 0.06, 0.06]} />
+            <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.6} />
+          </mesh>
+          <mesh position={[-vanityW / 2 + 0.22, 5.4, -d / 2 + 0.24]}>
+            <boxGeometry args={[0.06, 5.2, 0.06]} />
+            <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.6} />
+          </mesh>
+          <mesh position={[vanityW / 2 - 0.14, 5.4, -d / 2 + 0.24]}>
+            <boxGeometry args={[0.06, 5.2, 0.06]} />
+            <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.6} />
+          </mesh>
+
+          {/* Floating Vanity Counter & Drawer */}
+          <mesh castShadow receiveShadow position={[0, 2.55, 0.05]}>
+            <boxGeometry args={[vanityW - 0.16, 0.42, d - 0.1]} />
+            <meshStandardMaterial color="#c4b8aa" roughness={0.5} />
+          </mesh>
+          <mesh receiveShadow position={[0, 2.8, 0.05]}>
+            <boxGeometry args={[vanityW - 0.14, 0.1, d - 0.08]} />
+            <meshStandardMaterial color="#f5f2ec" roughness={0.2} />
+          </mesh>
+          {/* Under-Counter LED Glow */}
+          <mesh position={[0, 2.31, -0.1]}>
+            <boxGeometry args={[vanityW - 0.3, 0.05, d * 0.5]} />
+            <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.3} />
+          </mesh>
+
+          {/* Left 3-Drawer Side Pedestal */}
+          <mesh castShadow receiveShadow position={[-vanityW * 0.26, 1.0, 0.05]}>
+            <boxGeometry args={[vanityW * 0.42, 2.0, d - 0.16]} />
+            <meshStandardMaterial color="#afa294" roughness={0.55} />
+          </mesh>
+          {[0.45, 1.0, 1.55].map((dy, idx) => (
+            <mesh key={`vdraw-${idx}`} position={[-vanityW * 0.26, dy, d / 2 - 0.02]}>
+              <boxGeometry args={[vanityW * 0.22, 0.05, 0.05]} />
+              <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+            </mesh>
+          ))}
+
+          {/* Round Tufted Pouf Stool with Gold Base Ring */}
+          <group position={[vanityW * 0.2, 0, 0.12]}>
+            <mesh castShadow position={[0, 0.72, 0]}>
+              <cylinderGeometry args={[0.42, 0.42, 1.3, 18]} />
+              <meshStandardMaterial color="#dfd4c6" roughness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.07, 0]}>
+              <cylinderGeometry args={[0.43, 0.43, 0.14, 18]} />
+              <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+            </mesh>
+          </group>
+        </group>
+
+        {/* === RIGHT 3-BAY LUXURY WARDROBE === */}
+        <group position={[wardX, 0, 0]}>
+          {/* Main Wardrobe Body Frame */}
+          <mesh castShadow receiveShadow position={[0, h / 2, -0.04]}>
+            <boxGeometry args={[wardW, h, d - 0.08]} />
+            <meshStandardMaterial color={taupe} roughness={0.55} />
+          </mesh>
+
+          {/* 3 Bays */}
+          {[0, 1, 2].map((bayIdx) => {
+            const bx = -wardW / 2 + bayW / 2 + bayIdx * bayW;
+            const doorW = bayW / 2 - 0.05;
+            const isCenter = bayIdx === 1;
+            const lowerDoorH = isCenter ? mainH - 1.7 : mainH - 0.16;
+            const lowerDoorY = isCenter ? 1.7 + lowerDoorH / 2 : lowerDoorH / 2 + 0.08;
+
+            return (
+              <group key={`bay-${bayIdx}`} position={[bx, 0, d / 2 - 0.02]}>
+                {/* Upper Loft Doors */}
+                {[-bayW / 4, bayW / 4].map((dx, dIdx) => (
+                  <group key={`loft-${dIdx}`} position={[dx, mainH + loftH / 2, 0]}>
+                    <mesh castShadow>
+                      <boxGeometry args={[doorW, loftH - 0.14, 0.08]} />
+                      <meshStandardMaterial color={cream} roughness={0.45} />
+                    </mesh>
+                    {/* Gold Loft Handle */}
+                    <mesh position={[dIdx === 0 ? doorW * 0.35 : -doorW * 0.35, 0, 0.06]}>
+                      <boxGeometry args={[0.04, 0.75, 0.04]} />
+                      <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+                    </mesh>
+                  </group>
+                ))}
+
+                {/* Main Lower Doors (alternating Cream & Fluted Wood) */}
+                {[-bayW / 4, bayW / 4].map((dx, dIdx) => {
+                  const isFluted = (bayIdx === 0 && dIdx === 1) || (bayIdx === 2 && dIdx === 0);
+                  return (
+                    <group key={`door-${dIdx}`} position={[dx, lowerDoorY, 0]}>
+                      <mesh castShadow>
+                        <boxGeometry args={[doorW, lowerDoorH, 0.08]} />
+                        <meshStandardMaterial color={isFluted ? "#8e7f71" : cream} roughness={0.5} />
+                      </mesh>
+                      {/* Vertical Fluted Slats */}
+                      {isFluted &&
+                        [-0.3, -0.15, 0, 0.15, 0.3].map((fx, fIdx) => (
+                          <mesh key={`slat-${fIdx}`} position={[fx * doorW, 0, 0.05]}>
+                            <boxGeometry args={[0.05, lowerDoorH - 0.1, 0.03]} />
+                            <meshStandardMaterial color="#78695c" roughness={0.6} />
+                          </mesh>
+                        ))}
+                      {/* Long Vertical Gold Handle */}
+                      <mesh position={[dIdx === 0 ? doorW * 0.36 : -doorW * 0.36, 0, 0.07]}>
+                        <boxGeometry args={[0.045, lowerDoorH * 0.45, 0.05]} />
+                        <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+                      </mesh>
+                    </group>
+                  );
+                })}
+
+                {/* Center Bay Bottom 2 Drawers */}
+                {isCenter &&
+                  [0.45, 1.25].map((dy, drIdx) => (
+                    <group key={`cdraw-${drIdx}`} position={[0, dy, 0]}>
+                      <mesh castShadow>
+                        <boxGeometry args={[bayW - 0.1, 0.72, 0.08]} />
+                        <meshStandardMaterial color="#a69788" roughness={0.5} />
+                      </mesh>
+                      <mesh position={[0, 0, 0.06]}>
+                        <boxGeometry args={[0.6, 0.045, 0.04]} />
+                        <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+                      </mesh>
+                    </group>
+                  ))}
+              </group>
+            );
+          })}
+        </group>
+      </group>
+    );
+  }
+
   const h = 6.8;
   return (
     <group>
@@ -450,7 +626,7 @@ export default function FurnitureModel({ item }) {
       case "coffeeTable":
         return <CoffeeTableModel w={item.w} d={item.d} hasRug={item.hasRug} />;
       case "wardrobe":
-        return <WardrobeModel w={item.w} d={item.d} />;
+        return <WardrobeModel w={item.w} d={item.d} isLuxuryVanity={item.isLuxuryVanity} />;
       case "table":
         return <TableModel w={item.w} d={item.d} />;
       case "appliance":

@@ -13,9 +13,8 @@ export const initialHouseConfig = {
     kitchen: { name: "Kitchen", width: 11, depth: 15, x: 13.5, z: 17, floorColor: "#3a3d40" }
   },
   furniture: [
-    { id: "master-bed", type: "bed", room: "masterBedroom", x: -4.6, z: -11, w: 6.5, d: 6, rotation: Math.PI / 2, hasNightstands: true, hasRug: true },
-    { id: "master-armchair-ne", type: "armchair", room: "masterBedroom", x: 2.4, z: -7.0, w: 2.3, d: 2.3, rotation: Math.PI },
-    { id: "master-wardrobe", type: "wardrobe", room: "masterBedroom", x: 4.3, z: -15.6, w: 7, d: 1.5, rotation: 0 },
+    { id: "master-bed", type: "bed", room: "masterBedroom", x: -4.6, z: -12.1, w: 6.5, d: 6, rotation: Math.PI / 2, hasNightstands: true, hasRug: true },
+    { id: "master-wardrobe", type: "wardrobe", room: "masterBedroom", x: -1.05, z: -6.4, w: 10.3, d: 1.5, rotation: Math.PI, isLuxuryVanity: true },
 
     { id: "bed-2", type: "bed", room: "bedroom2", x: 15.9, z: -8.5, w: 6, d: 5.5, rotation: -Math.PI / 2, hasNightstands: true, hasRug: true },
     { id: "bed2-armchair", type: "armchair", room: "bedroom2", x: 13.45, z: -15.0, w: 2.3, d: 2.3, rotation: 0 },
