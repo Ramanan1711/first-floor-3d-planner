@@ -36,6 +36,19 @@ export default function ControlSidebar({
   setShowCeiling,
   showTerrace,
   setShowTerrace,
+  showCompass,
+  setShowCompass,
+  showMep,
+  setShowMep,
+  showSecurity,
+  setShowSecurity,
+  snapshots,
+  onSaveSnapshot,
+  onLoadSnapshot,
+  tourActive,
+  setTourActive,
+  onShareLink,
+  shareStatus,
   timeOfDay,
   setTimeOfDay,
   sunHour,
@@ -72,7 +85,54 @@ export default function ControlSidebar({
   const [selectedRoom, setSelectedRoom] = useState("hall");
   const [newItemType, setNewItemType] = useState("sofa");
   const [showEstimator, setShowEstimator] = useState(false);
+  const [showVastu, setShowVastu] = useState(false);
+  const [tileRate, setTileRate] = useState(120);
+  const [paintRate, setPaintRate] = useState(35);
+  const [customKind, setCustomKind] = useState("partition");
+  const [selectedOpening, setSelectedOpening] = useState("masterDoor");
   const fileInputRef = useRef(null);
+
+  const OPENING_META = {
+    hallDoor: { label: "Main Hall Door", min: -5, max: 6.2, def: 5.76 },
+    masterDoor: { label: "Master Bedroom Door", min: -5, max: 6.2, def: 5.6 },
+    bed2Door: { label: "Bedroom 2 Door", min: 2.5, max: 6.2, def: 5.2 },
+    kitchenDoor: { label: "Kitchen Door", min: 1.8, max: 3.8, def: 3.3 },
+    hallWindow: { label: "Hall Window", min: -4, max: 4, def: -1 },
+    diningWindow: { label: "Dining Window", min: -1.5, max: 1.5, def: 0 },
+    staircaseWindow: { label: "Staircase Window", min: -1, max: 1, def: 0 }
+  };
+
+  const applyRoomTemplate = (roomKey, template) => {
+    setConfig((prev) => {
+      const others = prev.furniture.filter((f) => f.room !== roomKey);
+      let nextRoomFurn = [];
+      if (roomKey === "hall" && template === "u10") {
+        nextRoomFurn = [
+          { id: "hall-sofa", type: "sofa", room: "hall", x: -2.0, z: 13.7, w: 11.5, d: 3.2, rotation: Math.PI, isUShape: true },
+          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.0, z: 8.7, w: 4.0, d: 2.4, rotation: 0, hasRug: true }
+        ];
+      } else if (roomKey === "hall" && template === "lshape") {
+        nextRoomFurn = [
+          { id: "hall-sofa", type: "sofa", room: "hall", x: -2.5, z: 11.2, w: 8, d: 3.5, rotation: Math.PI, isChaise: true },
+          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.5, z: 5.5, w: 3.6, d: 2.2, rotation: 0, hasRug: true },
+          { id: "hall-armchair", type: "armchair", room: "hall", x: 2.5, z: 5.5, w: 2.4, d: 2.4, rotation: -Math.PI / 2 }
+        ];
+      } else if (roomKey === "bedroom2" && template === "king") {
+        nextRoomFurn = [
+          { id: "bed-2", type: "bed", room: "bedroom2", x: 15.9, z: -8.5, w: 6, d: 5.5, rotation: -Math.PI / 2, hasNightstands: true, hasRug: true },
+          { id: "bed2-armchair", type: "armchair", room: "bedroom2", x: 13.45, z: -15.0, w: 2.3, d: 2.3, rotation: 0 },
+          { id: "bed2-wardrobe", type: "wardrobe", room: "bedroom2", x: 15.3, z: -1.5, w: 7, d: 1.5, rotation: Math.PI, isLuxuryVanity: true }
+        ];
+      } else if (roomKey === "bedroom2" && template === "twin") {
+        nextRoomFurn = [
+          { id: "bed-2a", type: "bed", room: "bedroom2", x: 15.9, z: -11.8, w: 3.6, d: 5.5, rotation: -Math.PI / 2, hasRug: true },
+          { id: "bed-2b", type: "bed", room: "bedroom2", x: 15.9, z: -6.2, w: 3.6, d: 5.5, rotation: -Math.PI / 2, hasRug: true },
+          { id: "bed2-wardrobe", type: "wardrobe", room: "bedroom2", x: 15.3, z: -1.5, w: 7, d: 1.5, rotation: Math.PI, isLuxuryVanity: true }
+        ];
+      }
+      return { ...prev, furniture: [...others, ...nextRoomFurn] };
+    });
+  };
 
   const updateRoomField = (field, value) => {
     setConfig((prev) => ({
@@ -396,6 +456,91 @@ export default function ControlSidebar({
         <label style={{ cursor: "pointer" }}>
           <input type="checkbox" checked={showTerrace} onChange={(e) => setShowTerrace(e.target.checked)} /> Terrace Roof
         </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showCompass} onChange={(e) => setShowCompass(e.target.checked)} /> Compass
+        </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showMep} onChange={(e) => setShowMep(e.target.checked)} /> MEP X-Ray
+        </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showSecurity} onChange={(e) => setShowSecurity(e.target.checked)} /> 🔒 Security
+        </label>
+      </div>
+
+      {/* Design Snapshots (Option A / B / C) */}
+      <div style={{ marginBottom: "10px", padding: "8px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ fontSize: "12px", fontWeight: "bold", marginBottom: "6px" }}>Design Snapshots (Compare):</div>
+        <div style={{ display: "flex", gap: "4px" }}>
+          {["Option A", "Option B", "Option C"].map((slot) => {
+            const hasSlot = Boolean(snapshots?.[slot]);
+            return (
+              <div key={slot} style={{ flex: 1, display: "flex", flexDirection: "column", gap: "3px" }}>
+                <button
+                  onClick={() => onLoadSnapshot(slot)}
+                  disabled={!hasSlot}
+                  style={{
+                    padding: "4px",
+                    background: hasSlot ? "#1f6feb" : "#21262d",
+                    color: hasSlot ? "#fff" : "#6e7681",
+                    border: "1px solid #30363d",
+                    borderRadius: "4px",
+                    cursor: hasSlot ? "pointer" : "not-allowed",
+                    fontSize: "11px"
+                  }}
+                >
+                  {slot}
+                </button>
+                <button
+                  onClick={() => onSaveSnapshot(slot)}
+                  style={{
+                    padding: "2px",
+                    background: "#0d1117",
+                    color: "#8b949e",
+                    border: "1px solid #30363d",
+                    borderRadius: "3px",
+                    cursor: "pointer",
+                    fontSize: "10px"
+                  }}
+                >
+                  Save
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
+        <button
+          onClick={() => setTourActive((t) => !t)}
+          style={{
+            flex: 1,
+            padding: "6px",
+            background: tourActive ? "#16a34a" : "#21262d",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer",
+            fontSize: "12px"
+          }}
+        >
+          {tourActive ? "⏹ Stop Tour" : "▶ Guided Tour"}
+        </button>
+        <button
+          onClick={onShareLink}
+          style={{
+            flex: 1,
+            padding: "6px",
+            background: "#21262d",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            cursor: "pointer",
+            fontSize: "12px"
+          }}
+        >
+          {shareStatus || "🔗 Share Link"}
+        </button>
       </div>
 
       {/* 360 Room Camera */}
@@ -557,6 +702,46 @@ export default function ControlSidebar({
             </div>
           </div>
         )}
+
+        {/* Room Layout Templates */}
+        {(selectedRoom === "hall" || selectedRoom === "bedroom2") && (
+          <div style={{ marginTop: "8px" }}>
+            <div style={{ marginBottom: "4px", color: "#c9d1d9" }}>Layout Templates:</div>
+            <div style={{ display: "flex", gap: "6px" }}>
+              {selectedRoom === "hall" ? (
+                <>
+                  <button
+                    onClick={() => applyRoomTemplate("hall", "u10")}
+                    style={{ flex: 1, padding: "5px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "11px" }}
+                  >
+                    10-Seater U-Sofa
+                  </button>
+                  <button
+                    onClick={() => applyRoomTemplate("hall", "lshape")}
+                    style={{ flex: 1, padding: "5px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "11px" }}
+                  >
+                    L-Sofa + Chair
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => applyRoomTemplate("bedroom2", "king")}
+                    style={{ flex: 1, padding: "5px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "11px" }}
+                  >
+                    King Bed
+                  </button>
+                  <button
+                    onClick={() => applyRoomTemplate("bedroom2", "twin")}
+                    style={{ flex: 1, padding: "5px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "11px" }}
+                  >
+                    Twin Beds
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <hr style={{ borderColor: "#30363d", margin: "12px 0" }} />
@@ -622,11 +807,11 @@ export default function ControlSidebar({
         </p>
       )}
 
-      {/* Area & Material Estimator */}
+      {/* Area, Material & Budget Estimator */}
       <hr style={{ borderColor: "#30363d", margin: "12px 0" }} />
       <div style={{ background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontWeight: "bold", fontSize: "13px" }}>Area & Material Estimator</span>
+          <span style={{ fontWeight: "bold", fontSize: "13px" }}>Area & Budget Estimator</span>
           <button
             onClick={() => setShowEstimator((prev) => !prev)}
             style={{ background: "transparent", color: "#58a6ff", border: "none", cursor: "pointer", fontSize: "12px" }}
@@ -637,9 +822,35 @@ export default function ControlSidebar({
         <div style={{ fontSize: "12px", color: "#c9d1d9", marginTop: "6px", lineHeight: 1.5 }}>
           <div>Built-up: <strong>{totalArea} sq.ft</strong> (Indoor {indoorArea} sq.ft)</div>
           <div>Tiles (+10%): <strong>{tileWithWastage} sq.ft</strong> · Paint: <strong>{paintLiters} L</strong></div>
+          <div>
+            Est. Budget:{" "}
+            <strong style={{ color: "#4ade80" }}>
+              ₹{(tileWithWastage * tileRate + totalPaintSqFt * paintRate + 350000).toLocaleString()}
+            </strong>
+          </div>
         </div>
         {showEstimator && (
           <div style={{ marginTop: "8px", borderTop: "1px solid #30363d", paddingTop: "6px", fontSize: "11px", color: "#8b949e" }}>
+            <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
+              <label style={{ flex: 1 }}>
+                Tile ₹/sqft
+                <input
+                  type="number"
+                  value={tileRate}
+                  onChange={(e) => setTileRate(Number(e.target.value) || 0)}
+                  style={{ width: "100%", background: "#0d1117", color: "#fff", border: "1px solid #30363d", padding: "3px" }}
+                />
+              </label>
+              <label style={{ flex: 1 }}>
+                Paint ₹/sqft
+                <input
+                  type="number"
+                  value={paintRate}
+                  onChange={(e) => setPaintRate(Number(e.target.value) || 0)}
+                  style={{ width: "100%", background: "#0d1117", color: "#fff", border: "1px solid #30363d", padding: "3px" }}
+                />
+              </label>
+            </div>
             {roomStats.map((r) => (
               <div key={r.key} style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                 <span>{r.name}</span>
@@ -648,6 +859,96 @@ export default function ControlSidebar({
             ))}
           </div>
         )}
+      </div>
+
+      {/* Vastu Check Panel */}
+      <div style={{ marginTop: "10px", background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <span style={{ fontWeight: "bold", fontSize: "13px" }}>Compass & Vastu Check</span>
+          <button
+            onClick={() => setShowVastu((v) => !v)}
+            style={{ background: "transparent", color: "#58a6ff", border: "none", cursor: "pointer", fontSize: "12px" }}
+          >
+            {showVastu ? "Hide" : "Show"}
+          </button>
+        </div>
+        {showVastu && (
+          <div style={{ marginTop: "6px", fontSize: "11px", color: "#c9d1d9", lineHeight: 1.5 }}>
+            <div>✓ <strong>Kitchen (SE)</strong>: Ideal Agni corner</div>
+            <div>✓ <strong>Pooja Niche (E/NE)</strong>: East/North aligned</div>
+            <div>• <strong>Master Bed (NW)</strong>: Headboard West-facing</div>
+            <div>• <strong>Main Entry (S)</strong>: South staircase entrance</div>
+          </div>
+        )}
+      </div>
+
+      {/* Custom Walls & Openings */}
+      <div style={{ marginTop: "10px", background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ fontWeight: "bold", fontSize: "13px", marginBottom: "6px" }}>Custom Wall / Opening</div>
+        <div style={{ display: "flex", gap: "6px" }}>
+          <select
+            value={customKind}
+            onChange={(e) => setCustomKind(e.target.value)}
+            style={{ flex: 1, padding: "5px", background: "#0d1117", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", fontSize: "12px" }}
+          >
+            <option value="partition">Partition Wall</option>
+            <option value="door">Custom Door</option>
+            <option value="window">Custom Window</option>
+          </select>
+          <button
+            onClick={() =>
+              setConfig((prev) => ({
+                ...prev,
+                customWalls: [
+                  ...(prev.customWalls || []),
+                  { id: `cw-${Date.now()}`, kind: customKind, x: currentRoom.x, z: currentRoom.z, width: 5, rotation: 0 }
+                ]
+              }))
+            }
+            style={{ padding: "5px 10px", background: "#238636", color: "#fff", border: "none", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+          >
+            + Add
+          </button>
+        </div>
+        {(config.customWalls || []).length > 0 && (
+          <button
+            onClick={() => setConfig((prev) => ({ ...prev, customWalls: (prev.customWalls || []).slice(0, -1) }))}
+            style={{ marginTop: "6px", width: "100%", padding: "4px", background: "#21262d", color: "#f87171", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "11px" }}
+          >
+            Remove Last Custom Wall ({config.customWalls.length})
+          </button>
+        )}
+      </div>
+
+      {/* Door / Window Position Slider */}
+      <div style={{ marginTop: "10px", background: "#161b22", padding: "10px", borderRadius: "6px", border: "1px solid #30363d" }}>
+        <div style={{ fontWeight: "bold", fontSize: "13px", marginBottom: "6px" }}>Slide Door / Window</div>
+        <select
+          value={selectedOpening}
+          onChange={(e) => setSelectedOpening(e.target.value)}
+          style={{ width: "100%", padding: "5px", marginBottom: "6px", background: "#0d1117", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", fontSize: "12px" }}
+        >
+          {Object.entries(OPENING_META).map(([k, m]) => (
+            <option key={k} value={k}>{m.label}</option>
+          ))}
+        </select>
+        <input
+          type="range"
+          min={OPENING_META[selectedOpening].min}
+          max={OPENING_META[selectedOpening].max}
+          step="0.2"
+          value={config.openingOffsets?.[selectedOpening] ?? OPENING_META[selectedOpening].def}
+          onChange={(e) =>
+            setConfig((prev) => ({
+              ...prev,
+              openingOffsets: {
+                ...(prev.openingOffsets || {}),
+                [selectedOpening]: Number(e.target.value)
+              }
+            }))
+          }
+          style={{ width: "100%" }}
+        />
       </div>
 
       {/* Screenshot & Export / Import */}

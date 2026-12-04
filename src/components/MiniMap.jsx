@@ -119,6 +119,12 @@ export default function MiniMap({
           );
         })}
 
+        {/* Compass Directions */}
+        <text x={svgW / 2} y={10} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#ef4444">N</text>
+        <text x={svgW / 2} y={svgH - 4} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#94a3b8">S</text>
+        <text x={svgW - 7} y={svgH / 2} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#94a3b8">E</text>
+        <text x={7} y={svgH / 2} textAnchor="middle" fontSize="8" fontWeight="bold" fill="#94a3b8">W</text>
+
         {/* Live Camera Indicator + Direction Cone */}
         <g transform={`translate(${camX}, ${camY}) rotate(${yawDeg})`} style={{ pointerEvents: "none" }}>
           <polygon points="0,0 -10,-22 10,-22" fill="rgba(59, 130, 246, 0.35)" />

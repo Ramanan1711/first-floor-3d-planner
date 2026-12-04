@@ -1,5 +1,6 @@
 import React, { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { Line, Text } from "@react-three/drei";
 
 export function PottedPlant({ position, scale = 1 }) {
   return (
@@ -766,11 +767,23 @@ export function BathroomDetails({ width, depth, mirrorSide = "left" }) {
           <meshStandardMaterial color="#ffffff" roughness={0.2} />
         </mesh>
       </group>
+
+      {/* Wall-Mounted Exhaust Fan for Air Ventilation */}
+      <group position={[width / 2 - 1.2, 7.6, -depth / 2 + 0.24]}>
+        <mesh>
+          <boxGeometry args={[0.9, 0.9, 0.12]} />
+          <meshStandardMaterial color="#f1f5f9" roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.34, 0.34, 0.06, 16]} />
+          <meshStandardMaterial color="#475569" roughness={0.5} />
+        </mesh>
+      </group>
     </group>
   );
 }
 
-export function BalconyDetails({ width, depth }) {
+export function BalconyDetails({ width, depth, variant = "master" }) {
   return (
     <group>
       {/* Glass Railing along North Edge */}
@@ -787,6 +800,110 @@ export function BalconyDetails({ width, depth }) {
       {/* Balcony Corner Plants */}
       <PottedPlant position={[-width / 2 + 0.7, 0.15, -depth / 2 + 0.8]} scale={1.1} />
       <PottedPlant position={[width / 2 - 0.7, 0.15, -depth / 2 + 0.8]} scale={0.95} />
+
+      {variant === "master" ? (
+        <group position={[0, 0.15, 0.7]}>
+          {/* Cozy Swing Chair Stand & Basket */}
+          <group position={[-0.7, 0, 0]}>
+            <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.75, 0.9, 20]} />
+              <meshStandardMaterial color="#27272a" metalness={0.6} side={2} />
+            </mesh>
+            <mesh position={[0, 2.3, -0.5]}>
+              <cylinderGeometry args={[0.06, 0.06, 4.5, 8]} />
+              <meshStandardMaterial color="#27272a" metalness={0.6} />
+            </mesh>
+            <mesh castShadow position={[0, 2.0, 0.1]}>
+              <sphereGeometry args={[0.85, 14, 12, 0, Math.PI * 1.4]} />
+              <meshStandardMaterial color="#a68a64" roughness={0.8} side={2} />
+            </mesh>
+          </group>
+          {/* Small Round Bistro Table */}
+          <group position={[1.1, 0, 0.2]}>
+            <mesh castShadow position={[0, 1.35, 0]}>
+              <cylinderGeometry args={[0.65, 0.65, 0.1, 16]} />
+              <meshStandardMaterial color="#e5e0d8" roughness={0.35} />
+            </mesh>
+            <mesh position={[0, 0.68, 0]}>
+              <cylinderGeometry args={[0.07, 0.1, 1.35, 10]} />
+              <meshStandardMaterial color="#27272a" metalness={0.6} />
+            </mesh>
+          </group>
+        </group>
+      ) : (
+        <group position={[0, 0.15, 0]}>
+          {/* Planter Bench */}
+          <mesh castShadow position={[0, 0.6, 1.2]}>
+            <boxGeometry args={[width - 1.0, 0.9, 1.0]} />
+            <meshStandardMaterial color="#8f6a4a" roughness={0.7} />
+          </mesh>
+          {/* Wall-Mounted Drying Rack */}
+          <group position={[-width / 2 + 0.35, 3.8, 0.5]}>
+            <mesh>
+              <boxGeometry args={[0.12, 0.12, 2.6]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.7} />
+            </mesh>
+            {[-0.9, -0.3, 0.3, 0.9].map((rz, idx) => (
+              <mesh key={`rack-${idx}`} position={[0.45, 0, rz]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.025, 0.025, 0.9, 8]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.8} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      )}
+    </group>
+  );
+}
+
+export function SecurityOverlay() {
+  const cameras = [
+    { pos: [1.2, 9.2, 25.4], rot: [0.45, 0.25, 0] }, // Front Left Porch
+    { pos: [18.2, 9.2, 25.4], rot: [0.45, -0.3, 0] }, // Front Right Gate
+    { pos: [-7.5, 19.2, -16.8], rot: [0.5, 0.4, 0] }, // Master Balcony
+    { pos: [18.5, 19.2, -16.8], rot: [0.5, -0.4, 0] } // Bed 2 Balcony
+  ];
+
+  return (
+    <group>
+      {/* CCTV Cameras + Coverage FOV Cones */}
+      {cameras.map((cam, idx) => (
+        <group key={`cctv-${idx}`} position={cam.pos} rotation={cam.rot}>
+          <mesh castShadow>
+            <boxGeometry args={[0.36, 0.28, 0.65]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.36]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.12, 12]} />
+            <meshStandardMaterial color="#111827" />
+          </mesh>
+          {/* Semi-transparent FOV Cone */}
+          <mesh position={[0, 0, 4.2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[2.8, 8.0, 16, 1, true]} />
+            <meshBasicMaterial color="#22c55e" transparent opacity={0.14} side={2} depthWrite={false} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Smart Video Doorbell at Main Hall Entrance */}
+      <group position={[3.6, 14.5, 15.75]}>
+        <mesh>
+          <boxGeometry args={[0.24, 0.55, 0.1]} />
+          <meshStandardMaterial color="#111827" roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.12, 0.06]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.03, 12]} rotation={[Math.PI / 2, 0, 0]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+
+      {/* Staircase Step-Edge Motion Lights */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <mesh key={`step-led-${i}`} position={[-4.5 + i * 1.4, 10.6 + i * 0.52, 19.75]}>
+          <boxGeometry args={[0.9, 0.06, 0.08]} />
+          <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={1.8} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -1297,6 +1414,72 @@ export function PoojaNiche({ position, rotation = [0, 0, 0] }) {
         <cylinderGeometry args={[0.12, 0.18, 0.4, 12]} />
         <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
       </mesh>
+    </group>
+  );
+}
+
+export function CompassRose({ position = [-12, 0.3, 32] }) {
+  return (
+    <group position={position}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[2.6, 2.9, 36]} />
+        <meshBasicMaterial color="#93c5fd" side={2} />
+      </mesh>
+      <Line points={[[0, 0.05, -2.5], [0, 0.05, 2.5]]} color="#ef4444" lineWidth={2} />
+      <Line points={[[-2.5, 0.05, 0], [2.5, 0.05, 0]]} color="#cbd5e1" lineWidth={2} />
+      <Text position={[0, 0.1, -3.5]} rotation={[-Math.PI / 2, 0, 0]} fontSize={1.1} color="#ef4444" anchorX="center" anchorY="middle">
+        N
+      </Text>
+      <Text position={[0, 0.1, 3.5]} rotation={[-Math.PI / 2, 0, 0]} fontSize={1.0} color="#e2e8f0" anchorX="center" anchorY="middle">
+        S
+      </Text>
+      <Text position={[3.5, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={1.0} color="#e2e8f0" anchorX="center" anchorY="middle">
+        E
+      </Text>
+      <Text position={[-3.5, 0.1, 0]} rotation={[-Math.PI / 2, 0, 0]} fontSize={1.0} color="#e2e8f0" anchorX="center" anchorY="middle">
+        W
+      </Text>
+    </group>
+  );
+}
+
+export function MepOverlay() {
+  // Coordinates relative to First Floor (y = 0..10)
+  const coldWaterLines = [
+    // Main riser up the spine wall (x = 8) to Master Bath, Bed 2 Bath, and Kitchen
+    [[8, 0.6, -21], [8, 0.6, 23.5], [14.7, 0.6, 23.5]],
+    [[8, 0.6, 23.5], [9.5, 0.6, 23.5]], // Washing Machine
+    [[8, 0.6, -19], [1.5, 0.6, -19]], // Master Bath
+    [[8, 0.6, -19], [12.5, 0.6, -19]] // Bed 2 Bath
+  ];
+  const hotWaterLines = [
+    [[2.5, 3.8, -21.2], [2.5, 1.2, -19], [-2.0, 1.2, -19]], // Master Bath Geyser
+    [[11.5, 3.8, -21.2], [11.5, 1.2, -19], [14.0, 1.2, -19]] // Bed 2 Bath Geyser
+  ];
+  const electricalConduits = [
+    // Hall switchboard -> ceiling & AC
+    [[5.8, 4.2, 15.2], [5.8, 9.6, 15.2], [-1.5, 9.6, 7.5]],
+    [[-1.5, 9.6, 7.5], [-7.5, 8.2, -2.2]], // Hall AC
+    // Master Bedroom switchboard -> fan & AC
+    [[7.4, 4.2, -5.8], [7.4, 9.6, -5.8], [0, 9.6, -11]],
+    [[0, 9.6, -11], [7.4, 8.2, -14.2]],
+    // Bedroom 2 switchboard -> fan & AC
+    [[8.3, 4.2, -5.3], [8.3, 9.6, -5.3], [13.5, 9.6, -8.5]],
+    // Kitchen switchboard -> pendants & appliances
+    [[8.5, 4.2, 9.8], [8.5, 9.6, 9.8], [14.7, 9.6, 16.5]]
+  ];
+
+  return (
+    <group>
+      {coldWaterLines.map((pts, i) => (
+        <Line key={`cw-${i}`} points={pts} color="#38bdf8" lineWidth={3} />
+      ))}
+      {hotWaterLines.map((pts, i) => (
+        <Line key={`hw-${i}`} points={pts} color="#fb923c" lineWidth={3} />
+      ))}
+      {electricalConduits.map((pts, i) => (
+        <Line key={`el-${i}`} points={pts} color="#facc15" lineWidth={2.5} dashed dashSize={0.6} gapSize={0.3} />
+      ))}
     </group>
   );
 }

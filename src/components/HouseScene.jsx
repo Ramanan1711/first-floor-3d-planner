@@ -24,7 +24,10 @@ import {
   WallArt,
   RoomCeilingFixtures,
   SplitAC,
-  PoojaNiche
+  PoojaNiche,
+  CompassRose,
+  MepOverlay,
+  SecurityOverlay
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -223,7 +226,8 @@ function RoomBox({
   isLightOn,
   isNight,
   onToggleLight,
-  cabinetColor
+  cabinetColor,
+  openingOffsets = {}
 }) {
   const { name, width, depth, x, z, floorColor, wallColor = "#efeae1", floorRoughness } = room;
   const wallT = 0.4;
@@ -234,6 +238,7 @@ function RoomBox({
   const isStaircase = roomKey === "staircase";
   const isMaster = roomKey === "masterBedroom";
   const isBed2 = roomKey === "bedroom2";
+  const isBath = roomKey === "masterBath" || roomKey === "bed2Bath";
   const computedRoughness = floorRoughness ?? (isHall || isDining ? 0.25 : 0.5);
 
   return (
@@ -245,11 +250,25 @@ function RoomBox({
       </mesh>
 
       {/* Perimeter Walls (tailored per room for doorways, windows & open-plan flow) */}
-      {!isBalcony && !isDining && !isKitchen && !isHall && !isStaircase && !isMaster && !isBed2 && (
+      {!isBalcony && !isDining && !isKitchen && !isHall && !isStaircase && !isMaster && !isBed2 && !isBath && (
         <WallSegment
           position={[0, wallHeight / 2, -depth / 2]}
           size={[width, wallHeight, wallT]}
           color={wallColor}
+        />
+      )}
+
+      {/* Bathroom North Wall with High Ventilation Window */}
+      {isBath && (
+        <WallWithOpenings
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          wallColor={wallColor}
+          position={[0, 0, -depth / 2]}
+          openings={[
+            { type: "window", offset: 0, width: roomKey === "masterBath" ? 3.2 : 2.6, height: 2.0, sillHeight: 6.4 }
+          ]}
         />
       )}
 
@@ -290,7 +309,7 @@ function RoomBox({
           wallHeight={wallHeight}
           wallThickness={wallT}
           wallColor={wallColor}
-          doorOffset={width / 2 - 2.4}
+          doorOffset={openingOffsets.masterDoor ?? width / 2 - 2.4}
           doorWidth={2.8}
           hingeSide="right"
           position={[0, 0, -depth / 2]}
@@ -304,7 +323,7 @@ function RoomBox({
           wallHeight={wallHeight}
           wallThickness={wallT}
           wallColor={wallColor}
-          doorOffset={width / 2 - 2.2}
+          doorOffset={openingOffsets.kitchenDoor ?? width / 2 - 2.2}
           doorWidth={2.8}
           hingeSide="right"
           position={[0, 0, -depth / 2]}
@@ -339,7 +358,7 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: 0, width: 3.8, height: 4.8, sillHeight: 3.4 }
+            { type: "window", offset: openingOffsets.staircaseWindow ?? 0, width: 3.8, height: 4.8, sillHeight: 3.4 }
           ]}
         />
       )}
@@ -353,7 +372,7 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: -1, width: 9.5, height: 6.2, sillHeight: 1.7 }
+            { type: "window", offset: openingOffsets.hallWindow ?? -1, width: 9.5, height: 6.2, sillHeight: 1.7 }
           ]}
         />
       )}
@@ -367,7 +386,7 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "door", offset: 5.2, width: 2.8, height: 7.2, hingeSide: "right" }
+            { type: "door", offset: openingOffsets.bed2Door ?? 5.2, width: 2.8, height: 7.2, hingeSide: "right" }
           ]}
         />
       )}
@@ -404,7 +423,7 @@ function RoomBox({
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: 0, width: 6.8, height: 6.2, sillHeight: 1.7 }
+            { type: "window", offset: openingOffsets.diningWindow ?? 0, width: 6.8, height: 6.2, sillHeight: 1.7 }
           ]}
         />
       )}
@@ -483,7 +502,8 @@ function RoomBox({
             wallLength={width}
             wallHeight={wallHeight}
             wallThickness={wallT}
-            doorOffset={width * 0.36}
+            wallColor={wallColor}
+            doorOffset={openingOffsets.hallDoor ?? width * 0.36}
             doorWidth={3.2}
             doorHeight={7.6}
             doorColor="#6e472b"
@@ -541,7 +561,13 @@ function RoomBox({
 
       {roomKey === "masterBath" && <BathroomDetails width={width} depth={depth} mirrorSide="left" />}
       {roomKey === "bed2Bath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" />}
-      {isBalcony && <BalconyDetails width={width} depth={depth} />}
+      {isBalcony && (
+        <BalconyDetails
+          width={width}
+          depth={depth}
+          variant={roomKey === "masterBalcony" ? "master" : "bed2"}
+        />
+      )}
 
       {/* Electrical Switchboards & Plug Points */}
       {!isBalcony && (
@@ -592,7 +618,35 @@ function RoomBox({
   );
 }
 
-function FurnitureItem({ item, isViewMode, isSelected, isDragging, onStartDrag }) {
+function checkFurnitureCollision(item, allFurniture) {
+  const halfW1 = (Math.abs(Math.sin(item.rotation)) > 0.7 ? item.d : item.w) / 2;
+  const halfD1 = (Math.abs(Math.sin(item.rotation)) > 0.7 ? item.w : item.d) / 2;
+
+  for (const other of allFurniture) {
+    if (other.id === item.id) continue;
+    const halfW2 = (Math.abs(Math.sin(other.rotation)) > 0.7 ? other.d : other.w) / 2;
+    const halfD2 = (Math.abs(Math.sin(other.rotation)) > 0.7 ? other.w : other.d) / 2;
+    if (
+      Math.abs(item.x - other.x) < halfW1 + halfW2 - 0.3 &&
+      Math.abs(item.z - other.z) < halfD1 + halfD2 - 0.3
+    ) {
+      return true;
+    }
+  }
+
+  // Check key doorway swing clearance zones
+  const doorZones = [
+    [5.8, 15.0], // Main Hall Entrance
+    [5.6, -6.2], // Master Bedroom Door
+    [8.6, -3.3], // Bedroom 2 Door
+    [10.3, 10.3] // Kitchen Door
+  ];
+  return doorZones.some(
+    ([dx, dz]) => Math.abs(item.x - dx) < halfW1 + 0.8 && Math.abs(item.z - dz) < halfD1 + 0.8
+  );
+}
+
+function FurnitureItem({ item, isViewMode, isSelected, isDragging, hasCollision, onStartDrag }) {
   const [hovered, setHovered] = useState(false);
 
   useEffect(() => {
@@ -632,8 +686,8 @@ function FurnitureItem({ item, isViewMode, isSelected, isDragging, onStartDrag }
     >
       <FurnitureModel item={item} />
 
-      {/* Selection / Hover Highlight Ring */}
-      {!isViewMode && (isSelected || hovered) && (
+      {/* Selection / Hover / Collision Highlight Ring */}
+      {!isViewMode && (isSelected || hovered || hasCollision) && (
         <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry
             args={[
@@ -643,9 +697,9 @@ function FurnitureItem({ item, isViewMode, isSelected, isDragging, onStartDrag }
             ]}
           />
           <meshBasicMaterial
-            color={isSelected ? "#f2b84b" : "#93c5fd"}
+            color={hasCollision ? "#ef4444" : isSelected ? "#f2b84b" : "#93c5fd"}
             transparent
-            opacity={isSelected ? 0.9 : 0.5}
+            opacity={hasCollision || isSelected ? 0.9 : 0.5}
           />
         </mesh>
       )}
@@ -803,6 +857,9 @@ export default function HouseScene({
   showFrontElevation,
   showCeiling,
   showTerrace = false,
+  showCompass = true,
+  showMep = false,
+  showSecurity = false,
   activeFloor = "first",
   timeOfDay = "day",
   sunHour = 12,
@@ -926,6 +983,7 @@ export default function HouseScene({
                 isNight={isNight}
                 onToggleLight={onToggleLight}
                 cabinetColor={config.kitchenCabinetColor || "#3c4045"}
+                openingOffsets={config.openingOffsets || {}}
               />
             ))}
 
@@ -936,6 +994,7 @@ export default function HouseScene({
                 isViewMode={isViewMode || measureMode}
                 isSelected={selectedFurnitureId === item.id}
                 isDragging={draggingId === item.id}
+                hasCollision={!isViewMode && checkFurnitureCollision(item, config.furniture)}
                 onStartDrag={handleStartDrag}
               />
             ))}
@@ -981,6 +1040,34 @@ export default function HouseScene({
               </Text>
             )}
 
+            {/* Custom User-Added Partitions / Openings */}
+            {(config.customWalls || []).map((cw) =>
+              cw.kind === "partition" ? (
+                <WallSegment
+                  key={cw.id}
+                  position={[cw.x, config.wallHeight / 2, cw.z]}
+                  size={[cw.width, config.wallHeight, 0.4]}
+                  color={cw.color || "#efeae1"}
+                />
+              ) : (
+                <WallWithOpenings
+                  key={cw.id}
+                  wallLength={cw.width}
+                  wallHeight={config.wallHeight}
+                  wallThickness={0.4}
+                  position={[cw.x, 0, cw.z]}
+                  rotation={[0, cw.rotation || 0, 0]}
+                  openings={[
+                    cw.kind === "window"
+                      ? { type: "window", offset: 0, width: Math.min(3.6, cw.width - 0.6), height: 4.8, sillHeight: 2.2 }
+                      : { type: "door", offset: 0, width: Math.min(2.8, cw.width - 0.4), height: 7.2 }
+                  ]}
+                />
+              )
+            )}
+
+            {showMep && <MepOverlay />}
+
             {/* Invisible floor plane at first-floor level to capture smooth drag movements */}
             {draggingId && (
               <mesh
@@ -1003,6 +1090,8 @@ export default function HouseScene({
           <FrontElevation isNight={isNight} hideGroundShell={activeFloor === "ground"} />
         )}
         {(showTerrace || activeFloor === "terrace") && <TerraceLevel />}
+        {showCompass && <CompassRose />}
+        {showSecurity && <SecurityOverlay />}
       </group>
 
       {walkMode ? (

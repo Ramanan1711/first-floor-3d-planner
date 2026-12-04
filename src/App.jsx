@@ -6,9 +6,26 @@ import MiniMap from "./components/MiniMap";
 import { printContractorBlueprint } from "./utils/printBlueprint";
 
 const STORAGE_KEY = "dream-house-floor-plan-v1";
+const SNAPSHOTS_KEY = "dream-house-snapshots-v1";
+
+function loadSnapshots() {
+  try {
+    const raw = localStorage.getItem(SNAPSHOTS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
 
 function loadSavedConfig() {
   try {
+    if (window.location.hash.startsWith("#plan=")) {
+      const encoded = window.location.hash.slice(6);
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(encoded))));
+      if (parsed && parsed.rooms && Array.isArray(parsed.furniture)) {
+        return parsed;
+      }
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initialHouseConfig;
     const parsed = JSON.parse(raw);
@@ -21,6 +38,8 @@ function loadSavedConfig() {
   return initialHouseConfig;
 }
 
+const TOUR_STOPS = ["hall", "dining", "kitchen", "masterBedroom", "bedroom2", "masterBalcony", "bed2Balcony"];
+
 export default function App() {
   const [config, setConfig] = useState(loadSavedConfig);
   const [mode, setMode] = useState("view");
@@ -28,6 +47,12 @@ export default function App() {
   const [showFrontElevation, setShowFrontElevation] = useState(true);
   const [showCeiling, setShowCeiling] = useState(true);
   const [showTerrace, setShowTerrace] = useState(false);
+  const [showCompass, setShowCompass] = useState(true);
+  const [showMep, setShowMep] = useState(false);
+  const [showSecurity, setShowSecurity] = useState(false);
+  const [snapshots, setSnapshots] = useState(loadSnapshots);
+  const [tourActive, setTourActive] = useState(false);
+  const [shareStatus, setShareStatus] = useState("");
   const [timeOfDay, setTimeOfDay] = useState("day");
   const [sunHour, setSunHour] = useState(12);
   const [activeFloor, setActiveFloor] = useState("first");
@@ -107,6 +132,69 @@ export default function App() {
   const handleAddMeasurePoint = useCallback((pt) => {
     setMeasurePoints((prev) => (prev.length >= 2 ? [pt] : [...prev, pt]));
   }, []);
+
+  const handleToggleTour = useCallback(() => {
+    setTourActive((prev) => {
+      const next = !prev;
+      if (next) {
+        setWalkMode(false);
+        setActiveFloor("first");
+        setAutoRotate(true);
+        setFocusedRoom(TOUR_STOPS[0]);
+      }
+      return next;
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (!tourActive) return undefined;
+    let idx = 0;
+    const timer = setInterval(() => {
+      idx = (idx + 1) % TOUR_STOPS.length;
+      setFocusedRoom(TOUR_STOPS[idx]);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [tourActive]);
+
+  const handleSaveSnapshot = useCallback(
+    (slot) => {
+      setSnapshots((prev) => {
+        const next = { ...prev, [slot]: config };
+        try {
+          localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+        return next;
+      });
+      setLastSavedAt(`Saved ${slot}`);
+    },
+    [config]
+  );
+
+  const handleLoadSnapshot = useCallback(
+    (slot) => {
+      if (!snapshots[slot]) return;
+      updateConfig(snapshots[slot]);
+      setLastSavedAt(`Loaded ${slot}`);
+    },
+    [snapshots, updateConfig]
+  );
+
+  const handleShareLink = useCallback(() => {
+    try {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(config))));
+      const nextHash = `#plan=${encoded}`;
+      window.history.replaceState(null, "", nextHash);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(window.location.href).catch(() => {});
+      }
+      setShareStatus("Link copied!");
+      setTimeout(() => setShareStatus(""), 2500);
+    } catch {
+      setShareStatus("Share failed");
+    }
+  }, [config]);
 
   const handleSave = useCallback(() => {
     try {
@@ -264,6 +352,70 @@ export default function App() {
             />{" "}
             Terrace Roof
           </label>
+          <label style={{ fontSize: "13px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={showCompass}
+              onChange={(e) => setShowCompass(e.target.checked)}
+            />{" "}
+            Compass
+          </label>
+          <button
+            onClick={() => setShowMep((p) => !p)}
+            style={{
+              padding: "6px 10px",
+              background: showMep ? "#0284c7" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {showMep ? "MEP ON" : "MEP X-Ray"}
+          </button>
+          <button
+            onClick={() => setShowSecurity((s) => !s)}
+            style={{
+              padding: "6px 10px",
+              background: showSecurity ? "#15803d" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {showSecurity ? "🔒 Security ON" : "🔒 Security"}
+          </button>
+          <button
+            onClick={handleToggleTour}
+            style={{
+              padding: "6px 10px",
+              background: tourActive ? "#16a34a" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {tourActive ? "⏹ Stop Tour" : "▶ Tour"}
+          </button>
+          <button
+            onClick={handleShareLink}
+            style={{
+              padding: "6px 10px",
+              background: "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            {shareStatus || "🔗 Share"}
+          </button>
           <select
             value={focusedRoom}
             onChange={(e) => {
@@ -435,6 +587,19 @@ export default function App() {
           setShowCeiling={setShowCeiling}
           showTerrace={showTerrace}
           setShowTerrace={setShowTerrace}
+          showCompass={showCompass}
+          setShowCompass={setShowCompass}
+          showMep={showMep}
+          setShowMep={setShowMep}
+          showSecurity={showSecurity}
+          setShowSecurity={setShowSecurity}
+          snapshots={snapshots}
+          onSaveSnapshot={handleSaveSnapshot}
+          onLoadSnapshot={handleLoadSnapshot}
+          tourActive={tourActive}
+          setTourActive={handleToggleTour}
+          onShareLink={handleShareLink}
+          shareStatus={shareStatus}
           onBlueprint={() => printContractorBlueprint(config)}
           timeOfDay={timeOfDay}
           setTimeOfDay={setTimeOfDay}
@@ -478,6 +643,9 @@ export default function App() {
           showFrontElevation={showFrontElevation}
           showCeiling={showCeiling}
           showTerrace={showTerrace}
+          showCompass={showCompass}
+          showMep={showMep}
+          showSecurity={showSecurity}
           activeFloor={activeFloor}
           timeOfDay={timeOfDay}
           sunHour={sunHour}
@@ -513,6 +681,50 @@ export default function App() {
             }}
           >
             WASD / Arrow Keys to Walk · Drag to Look Around · Shift to Sprint
+          </div>
+        )}
+
+        {tourActive && focusedRoom !== "all" && config.rooms[focusedRoom] && (
+          <div
+            style={{
+              position: "absolute",
+              bottom: "20px",
+              left: "50%",
+              transform: "translateX(-50%)",
+              zIndex: 10,
+              padding: "10px 18px",
+              background: "rgba(13, 17, 23, 0.9)",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "10px",
+              display: "flex",
+              alignItems: "center",
+              gap: "14px"
+            }}
+          >
+            <div>
+              <div style={{ fontWeight: "bold", fontSize: "14px", color: "#93c5fd" }}>
+                {config.rooms[focusedRoom].name}
+              </div>
+              <div style={{ fontSize: "12px", color: "#cbd5e1" }}>
+                {config.rooms[focusedRoom].width}&apos; × {config.rooms[focusedRoom].depth}&apos; (
+                {config.rooms[focusedRoom].width * config.rooms[focusedRoom].depth} sq.ft)
+              </div>
+            </div>
+            <button
+              onClick={() => setTourActive(false)}
+              style={{
+                padding: "5px 10px",
+                background: "#da3633",
+                color: "#fff",
+                border: "none",
+                borderRadius: "4px",
+                cursor: "pointer",
+                fontSize: "12px"
+              }}
+            >
+              Stop Tour
+            </button>
           </div>
         )}
 
