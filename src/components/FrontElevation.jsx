@@ -121,6 +121,65 @@ function FoliageCluster({ position, count = 6, spread = 1.8 }) {
   );
 }
 
+function ParkedCar({ position, isNight = false }) {
+  return (
+    <group position={position} rotation={[0, Math.PI / 2, 0]}>
+      {/* Lower Chassis */}
+      <mesh castShadow receiveShadow position={[0, 1.0, 0]}>
+        <boxGeometry args={[2.8, 1.1, 6.2]} />
+        <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.25} />
+      </mesh>
+      {/* Cabin */}
+      <mesh castShadow position={[0, 1.85, -0.3]}>
+        <boxGeometry args={[2.5, 0.9, 3.2]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.2} />
+      </mesh>
+      {/* 4 Wheels */}
+      {[
+        [-1.35, 0.45, 1.9],
+        [1.35, 0.45, 1.9],
+        [-1.35, 0.45, -1.9],
+        [1.35, 0.45, -1.9]
+      ].map(([wx, wy, wz], idx) => (
+        <mesh key={`wheel-${idx}`} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.45, 0.45, 0.3, 14]} />
+          <meshStandardMaterial color="#111827" roughness={0.8} />
+        </mesh>
+      ))}
+      {/* Headlights */}
+      {[-0.95, 0.95].map((hx, idx) => (
+        <mesh key={`hl-${idx}`} position={[hx, 1.05, 3.12]}>
+          <boxGeometry args={[0.45, 0.22, 0.05]} />
+          <meshStandardMaterial
+            color="#fef9c3"
+            emissive="#fef08a"
+            emissiveIntensity={isNight ? 1.8 : 0.4}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function LandscapeBollard({ position, isNight = false }) {
+  return (
+    <group position={position}>
+      <mesh castShadow position={[0, 0.45, 0]}>
+        <cylinderGeometry args={[0.1, 0.12, 0.9, 10]} />
+        <meshStandardMaterial color="#27272a" roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.95, 0]}>
+        <cylinderGeometry args={[0.1, 0.1, 0.2, 10]} />
+        <meshStandardMaterial
+          color="#fff3d6"
+          emissive="#ffcf70"
+          emissiveIntensity={isNight ? 2.2 : 0.7}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export default function FrontElevation({ isNight = false }) {
   const frontZ = 24.7;
   const cream = "#dfd3be";
@@ -211,9 +270,25 @@ export default function FrontElevation({ isNight = false }) {
       <WallSconce position={[0.2, 6.5, frontZ + 0.48]} isNight={isNight} />
       <WallSconce position={[0.2, 14.5, frontZ + 0.48]} isNight={isNight} />
 
-      {/* === GROUND FLOOR PORCH & COMPOUND GATES (x: +1 to +19, y: 0 to 10) === */}
+      {/* === GROUND FLOOR PORCH, CARPORT & COMPOUND GATES (x: +1 to +19, y: 0 to 10) === */}
       <PorchColumn position={[3.8, 0, frontZ - 0.8]} />
       <PorchColumn position={[14.5, 0, frontZ - 0.8]} />
+
+      {/* Parked Car in Ground-Floor Carport */}
+      <ParkedCar position={[8.0, 0.2, 23.2]} isNight={isNight} />
+
+      {/* Stone Stepping Pathway from Pedestrian Gate */}
+      {[22.3, 23.4, 24.5].map((pz, idx) => (
+        <mesh key={`step-${idx}`} receiveShadow position={[1.4, 0.22, pz]}>
+          <boxGeometry args={[1.6, 0.06, 0.8]} />
+          <meshStandardMaterial color="#a8a29e" roughness={0.9} />
+        </mesh>
+      ))}
+
+      {/* Warm Landscape Bollard Lights */}
+      {[12.6, 15.4, 18.2].map((bx, idx) => (
+        <LandscapeBollard key={`bol-${idx}`} position={[bx, 0.15, frontZ + 1.6]} isNight={isNight} />
+      ))}
 
       {/* Porch Wood Soffit Under First Floor Balcony */}
       <mesh receiveShadow position={[4.5, 9.72, 23.4]}>

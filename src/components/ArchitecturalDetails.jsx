@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 
 export function PottedPlant({ position, scale = 1 }) {
   return (
@@ -643,6 +644,51 @@ export function KitchenDetails({ width, depth, cabinetColor = "#3c4045" }) {
           <meshStandardMaterial color="#1e293b" roughness={0.3} />
         </mesh>
       </group>
+
+      {/* 5. Overhead Wall Cabinets (North-East & East Wall above Cooktop) */}
+      <mesh castShadow receiveShadow position={[2.2, 7.6, -depth / 2 + 0.9]}>
+        <boxGeometry args={[width - 4.8, 2.4, 1.3]} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
+      </mesh>
+      {/* East Upper Cabinets (flanking East Window) */}
+      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, -4.6]}>
+        <boxGeometry args={[1.3, 2.4, 3.2]} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
+      </mesh>
+      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, 4.4]}>
+        <boxGeometry args={[1.3, 2.4, 3.2]} />
+        <meshStandardMaterial color={cabinetColor} roughness={0.5} />
+      </mesh>
+
+      {/* Stainless & Glass Range Hood / Chimney above Cooktop */}
+      <group position={[width / 2 - 1.1, 6.2, -0.5]}>
+        <mesh castShadow position={[0, 1.6, 0.4]}>
+          <boxGeometry args={[0.7, 2.6, 0.7]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.75} roughness={0.25} />
+        </mesh>
+        <mesh castShadow position={[0, 0.2, 0]}>
+          <boxGeometry args={[1.8, 0.22, 2.5]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.65} roughness={0.2} />
+        </mesh>
+      </group>
+
+      {/* Countertop Microwave on North-East Prep Counter */}
+      <group position={[2.8, counterH + 0.62, -depth / 2 + 1.3]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.5, 0.9, 1.1]} />
+          <meshStandardMaterial color="#1f2937" roughness={0.3} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 0, 0.56]}>
+          <boxGeometry args={[1.0, 0.65, 0.04]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.1} metalness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Wall-Mounted Water Purifier near South Sink */}
+      <mesh castShadow position={[3.0, 4.8, depth / 2 - 0.45]}>
+        <boxGeometry args={[0.9, 1.4, 0.6]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.25} />
+      </mesh>
     </group>
   );
 }
@@ -673,6 +719,40 @@ export function BathroomDetails({ width, depth, mirrorSide = "left" }) {
       <mesh position={[0, 3.6, -depth / 2 + 2.6]}>
         <boxGeometry args={[width - 0.6, 6.8, 0.1]} />
         <meshStandardMaterial color="#cce2ee" transparent opacity={0.32} roughness={0.1} />
+      </mesh>
+
+      {/* Rain Showerhead & Chrome Arm */}
+      <group position={[0, 7.2, -depth / 2 + 0.8]}>
+        <mesh position={[0, 0, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.05, 0.05, 0.9, 8]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, -0.08, 0.08]}>
+          <cylinderGeometry args={[0.42, 0.42, 0.08, 16]} />
+          <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.15} />
+        </mesh>
+      </group>
+
+      {/* Chrome Towel Rack & Folded Towel */}
+      <group position={[toiletX, 3.2, depth / 2 - 0.3]}>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.04, 0.04, 1.6, 8]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh castShadow position={[0, -0.45, -0.04]}>
+          <boxGeometry args={[1.1, 0.9, 0.14]} />
+          <meshStandardMaterial color="#e6dfd5" roughness={0.9} />
+        </mesh>
+      </group>
+
+      {/* Vanity Soap Dispenser & Cup */}
+      <mesh position={[vanityX, 2.78, -0.4]}>
+        <cylinderGeometry args={[0.1, 0.12, 0.35, 10]} />
+        <meshStandardMaterial color="#d4af37" metalness={0.7} roughness={0.25} />
+      </mesh>
+      <mesh position={[vanityX, 2.74, -0.7]}>
+        <cylinderGeometry args={[0.1, 0.09, 0.28, 10]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.3} />
       </mesh>
 
       {/* Toilet */}
@@ -1011,6 +1091,161 @@ export function RoomElectrical({ roomKey, width, depth, isLightOn = true, onTogg
             onToggleLight={handleToggle}
             position={[width / 2 - 0.6, 4.2, -depth / 2 + wallIn]}
           />
+        </group>
+      );
+    default:
+      return null;
+  }
+}
+
+export function Curtains({ position, rotation = [0, 0, 0], span = 8, height = 8.4, color = "#d8cfc2" }) {
+  const panelW = 1.4;
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Curtain Rod */}
+      <mesh rotation={[0, 0, Math.PI / 2]} position={[0, height / 2 + 0.15, 0]}>
+        <cylinderGeometry args={[0.05, 0.05, span + 1.2, 10]} />
+        <meshStandardMaterial color="#3c4045" metalness={0.7} roughness={0.3} />
+      </mesh>
+      {/* Left & Right Pleated Curtain Panels */}
+      {[-span / 2 - 0.25, span / 2 + 0.25].map((cx, idx) => (
+        <mesh key={`curt-${idx}`} castShadow position={[cx, 0, 0]}>
+          <boxGeometry args={[panelW, height, 0.22]} />
+          <meshStandardMaterial color={color} roughness={0.92} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+export function WallArt({ position, rotation = [0, 0, 0], width = 2.6, height = 1.8, accent = "#b89f82" }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh castShadow>
+        <boxGeometry args={[width, height, 0.08]} />
+        <meshStandardMaterial color="#3c3228" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.05]}>
+        <boxGeometry args={[width - 0.24, height - 0.24, 0.03]} />
+        <meshStandardMaterial color="#f5f2eb" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 0, 0.07]}>
+        <boxGeometry args={[width * 0.55, height * 0.5, 0.02]} />
+        <meshStandardMaterial color={accent} roughness={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+function Chandelier({ position, isLightOn = true, isNight = false }) {
+  const glow = isLightOn ? (isNight ? 2.2 : 1.3) : 0;
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.8, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 1.6, 8]} />
+        <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[1.1, 0.06, 10, 28]} />
+        <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+      </mesh>
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const a = (i / 6) * Math.PI * 2;
+        return (
+          <mesh key={i} position={[Math.cos(a) * 1.1, -0.05, Math.sin(a) * 1.1]}>
+            <sphereGeometry args={[0.11, 10, 10]} />
+            <meshStandardMaterial
+              color={isLightOn ? "#fff7e6" : "#64748b"}
+              emissive="#ffcf70"
+              emissiveIntensity={glow}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function CeilingFan({ position, isLightOn = true, isNight = false }) {
+  const bladesRef = useRef(null);
+  useFrame((_, delta) => {
+    if (bladesRef.current && isLightOn) {
+      bladesRef.current.rotation.y += delta * 2.8;
+    }
+  });
+  const glow = isLightOn ? (isNight ? 1.8 : 1.0) : 0;
+
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.55, 0]}>
+        <cylinderGeometry args={[0.06, 0.06, 1.1, 8]} />
+        <meshStandardMaterial color="#4b5563" metalness={0.6} roughness={0.3} />
+      </mesh>
+      <group ref={bladesRef}>
+        <mesh>
+          <cylinderGeometry args={[0.35, 0.35, 0.22, 16]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.75} roughness={0.25} />
+        </mesh>
+        {[0, 1, 2].map((i) => (
+          <group key={i} rotation={[0, (i * Math.PI * 2) / 3, 0]}>
+            <mesh castShadow position={[1.1, 0, 0]}>
+              <boxGeometry args={[1.8, 0.05, 0.34]} />
+              <meshStandardMaterial color="#7a5338" roughness={0.5} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+      <mesh position={[0, -0.15, 0]}>
+        <sphereGeometry args={[0.2, 12, 12]} />
+        <meshStandardMaterial
+          color={isLightOn ? "#fff7e6" : "#64748b"}
+          emissive="#ffcf70"
+          emissiveIntensity={glow}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+function PendantLight({ position, isLightOn = true, isNight = false }) {
+  const glow = isLightOn ? (isNight ? 2.0 : 1.2) : 0;
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.9, 0]}>
+        <cylinderGeometry args={[0.03, 0.03, 1.8, 8]} />
+        <meshStandardMaterial color="#1f2937" />
+      </mesh>
+      <mesh castShadow>
+        <coneGeometry args={[0.38, 0.45, 16, 1, true]} />
+        <meshStandardMaterial color="#25282c" metalness={0.5} roughness={0.35} side={2} />
+      </mesh>
+      <mesh position={[0, -0.1, 0]}>
+        <sphereGeometry args={[0.12, 10, 10]} />
+        <meshStandardMaterial
+          color={isLightOn ? "#fff7e6" : "#64748b"}
+          emissive="#ffcf70"
+          emissiveIntensity={glow}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+export function RoomCeilingFixtures({ roomKey, wallHeight, isLightOn = true, isNight = false }) {
+  const y = wallHeight - 1.2;
+  switch (roomKey) {
+    case "hall":
+      return <Chandelier position={[-1.5, y, 2.5]} isLightOn={isLightOn} isNight={isNight} />;
+    case "dining":
+      return <Chandelier position={[0, y, 0]} isLightOn={isLightOn} isNight={isNight} />;
+    case "masterBedroom":
+    case "bedroom2":
+      return <CeilingFan position={[0, y, 0]} isLightOn={isLightOn} isNight={isNight} />;
+    case "kitchen":
+      return (
+        <group>
+          <PendantLight position={[1.2, y, -3.2]} isLightOn={isLightOn} isNight={isNight} />
+          <PendantLight position={[1.2, y, 1.2]} isLightOn={isLightOn} isNight={isNight} />
         </group>
       );
     default:

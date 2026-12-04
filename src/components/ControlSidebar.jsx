@@ -34,6 +34,8 @@ export default function ControlSidebar({
   setShowFrontElevation,
   showCeiling,
   setShowCeiling,
+  showTerrace,
+  setShowTerrace,
   timeOfDay,
   setTimeOfDay,
   walkMode,
@@ -49,6 +51,7 @@ export default function ControlSidebar({
   onSave,
   onReset,
   onScreenshot,
+  onBlueprint,
   onExportJson,
   onImportJson,
   hasUnsavedChanges,
@@ -265,8 +268,11 @@ export default function ControlSidebar({
         <label style={{ cursor: "pointer" }}>
           <input type="checkbox" checked={showCeiling} onChange={(e) => setShowCeiling(e.target.checked)} /> False Ceiling
         </label>
-        <label style={{ cursor: "pointer", gridColumn: "1 / -1" }}>
-          <input type="checkbox" checked={showFrontElevation} onChange={(e) => setShowFrontElevation(e.target.checked)} /> Show Front Elevation
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showFrontElevation} onChange={(e) => setShowFrontElevation(e.target.checked)} /> Front Elevation
+        </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showTerrace} onChange={(e) => setShowTerrace(e.target.checked)} /> Terrace Roof
         </label>
       </div>
 
@@ -528,6 +534,12 @@ export default function ControlSidebar({
           style={{ flex: 1, padding: "7px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
         >
           📸 PNG
+        </button>
+        <button
+          onClick={onBlueprint}
+          style={{ flex: 1, padding: "7px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+        >
+          📐 Print
         </button>
         <button
           onClick={onExportJson}

@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Text, Environment } from "@react-three/drei";
 import FurnitureModel from "./FurnitureModels";
 import FrontElevation from "./FrontElevation";
+import TerraceLevel from "./TerraceLevel";
 import {
   PottedPlant,
   WindowFrame,
@@ -17,7 +18,10 @@ import {
   BathroomDetails,
   BalconyDetails,
   FalseCeiling,
-  RoomElectrical
+  RoomElectrical,
+  Curtains,
+  WallArt,
+  RoomCeilingFixtures
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -424,6 +428,21 @@ function RoomBox({
           {/* Corner Plant */}
           <PottedPlant position={[-width / 2 + 1.0, 0.15, -depth / 2 + 1.2]} scale={0.9} />
 
+          {/* Floor-to-Ceiling Curtains flanking Hall West Window */}
+          <Curtains
+            position={[-width / 2 + 0.45, 4.4, -1]}
+            rotation={[0, Math.PI / 2, 0]}
+            span={9.6}
+            height={8.4}
+          />
+
+          {/* Framed Wall Art */}
+          <WallArt
+            position={[-width / 2 + 0.3, 5.4, 7.0]}
+            rotation={[0, Math.PI / 2, 0]}
+            accent="#a67c52"
+          />
+
           {/* North Wall Luxury Marble TV Unit & Console */}
           <WallTV position={[-2.0, 0.15, -depth / 2 + 0.25]} width={4.6} luxury />
         </>
@@ -431,6 +450,17 @@ function RoomBox({
 
       {isDining && (
         <>
+          {/* Floor-to-Ceiling Curtains flanking Dining East Window */}
+          <Curtains
+            position={[width / 2 - 0.45, 4.4, 0]}
+            rotation={[0, -Math.PI / 2, 0]}
+            span={6.8}
+            height={8.4}
+          />
+
+          {/* Framed Wall Art on Dining North Wall */}
+          <WallArt position={[0, 5.4, -depth / 2 + 0.28]} accent="#8c7a6b" width={3.4} height={2.1} />
+
           {/* Corner Plants */}
           <PottedPlant position={[width / 2 - 1.0, 0.15, -depth / 2 + 1.1]} scale={0.85} />
           <PottedPlant position={[width / 2 - 1.0, 0.15, depth / 2 - 1.1]} scale={0.85} />
@@ -518,6 +548,16 @@ function RoomBox({
         <FalseCeiling
           width={width}
           depth={depth}
+          wallHeight={wallHeight}
+          isLightOn={isLightOn}
+          isNight={isNight}
+        />
+      )}
+
+      {/* Chandeliers, Ceiling Fans & Kitchen Pendants */}
+      {!isBalcony && (
+        <RoomCeilingFixtures
+          roomKey={roomKey}
           wallHeight={wallHeight}
           isLightOn={isLightOn}
           isNight={isNight}
@@ -751,6 +791,7 @@ export default function HouseScene({
   showLabels,
   showFrontElevation,
   showCeiling,
+  showTerrace = false,
   timeOfDay = "day",
   walkMode = false,
   roomLights = {},
@@ -862,6 +903,7 @@ export default function HouseScene({
         </group>
 
         {showFrontElevation && <FrontElevation isNight={isNight} />}
+        {showTerrace && <TerraceLevel />}
       </group>
 
       {walkMode ? (

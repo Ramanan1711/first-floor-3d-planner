@@ -3,6 +3,7 @@ import { initialHouseConfig } from "./data/houseConfig";
 import HouseScene from "./components/HouseScene";
 import ControlSidebar from "./components/ControlSidebar";
 import MiniMap from "./components/MiniMap";
+import { printContractorBlueprint } from "./utils/printBlueprint";
 
 const STORAGE_KEY = "dream-house-floor-plan-v1";
 
@@ -26,6 +27,7 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [showFrontElevation, setShowFrontElevation] = useState(true);
   const [showCeiling, setShowCeiling] = useState(true);
+  const [showTerrace, setShowTerrace] = useState(false);
   const [timeOfDay, setTimeOfDay] = useState("day");
   const [walkMode, setWalkMode] = useState(false);
   const [roomLights, setRoomLights] = useState({});
@@ -196,6 +198,14 @@ export default function App() {
             />{" "}
             False Ceiling
           </label>
+          <label style={{ fontSize: "13px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={showTerrace}
+              onChange={(e) => setShowTerrace(e.target.checked)}
+            />{" "}
+            Terrace Roof
+          </label>
           <select
             value={focusedRoom}
             onChange={(e) => {
@@ -275,6 +285,20 @@ export default function App() {
             📸 PNG
           </button>
           <button
+            onClick={() => printContractorBlueprint(config)}
+            style={{
+              padding: "6px 10px",
+              background: "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "13px"
+            }}
+          >
+            📐 Blueprint
+          </button>
+          <button
             onClick={() => setMode("edit")}
             style={{
               padding: "6px 12px",
@@ -301,6 +325,9 @@ export default function App() {
           setShowFrontElevation={setShowFrontElevation}
           showCeiling={showCeiling}
           setShowCeiling={setShowCeiling}
+          showTerrace={showTerrace}
+          setShowTerrace={setShowTerrace}
+          onBlueprint={() => printContractorBlueprint(config)}
           timeOfDay={timeOfDay}
           setTimeOfDay={setTimeOfDay}
           walkMode={walkMode}
@@ -330,6 +357,7 @@ export default function App() {
           showLabels={showLabels}
           showFrontElevation={showFrontElevation}
           showCeiling={showCeiling}
+          showTerrace={showTerrace}
           timeOfDay={timeOfDay}
           walkMode={walkMode}
           roomLights={roomLights}
