@@ -1252,3 +1252,51 @@ export function RoomCeilingFixtures({ roomKey, wallHeight, isLightOn = true, isN
       return null;
   }
 }
+
+export function SplitAC({ position, rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      <mesh castShadow>
+        <boxGeometry args={[2.8, 0.85, 0.65]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.25} />
+      </mesh>
+      {/* Air Vent Louver */}
+      <mesh position={[0, -0.28, 0.28]} rotation={[0.3, 0, 0]}>
+        <boxGeometry args={[2.5, 0.12, 0.1]} />
+        <meshStandardMaterial color="#cbd5e1" />
+      </mesh>
+      {/* Digital Temp Display */}
+      <mesh position={[0.95, 0, 0.33]}>
+        <boxGeometry args={[0.32, 0.18, 0.02]} />
+        <meshStandardMaterial color="#0f172a" emissive="#38bdf8" emissiveIntensity={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
+export function PoojaNiche({ position, rotation = [0, 0, 0] }) {
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Wood Frame */}
+      <mesh castShadow receiveShadow position={[0, 3.2, 0]}>
+        <boxGeometry args={[2.6, 6.4, 0.7]} />
+        <meshStandardMaterial color="#6e472b" roughness={0.55} />
+      </mesh>
+      {/* Backlit Inner Panel */}
+      <mesh position={[0, 3.6, 0.28]}>
+        <boxGeometry args={[2.1, 4.4, 0.1]} />
+        <meshStandardMaterial color="#fff3d6" emissive="#ffcf70" emissiveIntensity={0.85} />
+      </mesh>
+      {/* Altar Shelf */}
+      <mesh castShadow position={[0, 2.2, 0.45]}>
+        <boxGeometry args={[2.3, 0.18, 0.6]} />
+        <meshStandardMaterial color="#8f6a4a" roughness={0.5} />
+      </mesh>
+      {/* Brass Bell / Lamp */}
+      <mesh position={[0, 2.5, 0.5]}>
+        <cylinderGeometry args={[0.12, 0.18, 0.4, 12]} />
+        <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+      </mesh>
+    </group>
+  );
+}

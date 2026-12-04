@@ -180,7 +180,7 @@ function LandscapeBollard({ position, isNight = false }) {
   );
 }
 
-export default function FrontElevation({ isNight = false }) {
+export default function FrontElevation({ isNight = false, hideGroundShell = false }) {
   const frontZ = 24.7;
   const cream = "#dfd3be";
   const lightWall = "#ede5d6";
@@ -189,21 +189,23 @@ export default function FrontElevation({ isNight = false }) {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* === GROUND FLOOR BASE STRUCTURE (y: 0 to 9.85, aligned under First Floor) === */}
+      {/* === GROUND FLOOR BASE STRUCTURE (y: 0 to 9.85, hidden when viewing Ground Floor Interior) === */}
       <mesh receiveShadow position={[5.5, 0.1, 0.5]}>
         <boxGeometry args={[27, 0.2, 46]} />
         <meshStandardMaterial color="#b9b3aa" roughness={0.9} />
       </mesh>
-      {/* Main Ground Floor Shell (z: -21.5 to +21.5, supports Master/Bed2/Hall/Bathrooms/Balconies) */}
-      <mesh castShadow receiveShadow position={[5.5, 4.92, 0]}>
-        <boxGeometry args={[27, 9.85, 43]} />
-        <meshStandardMaterial color="#d8d1c5" roughness={0.85} />
-      </mesh>
-      {/* Ground Floor Support Wall under Kitchen Front (x: 8 to 19, z: 21.5 to 24.5) */}
-      <mesh castShadow receiveShadow position={[13.5, 4.92, 23.0]}>
-        <boxGeometry args={[11, 9.85, 3.0]} />
-        <meshStandardMaterial color="#cfc8bc" roughness={0.85} />
-      </mesh>
+      {!hideGroundShell && (
+        <>
+          <mesh castShadow receiveShadow position={[5.5, 4.92, 0]}>
+            <boxGeometry args={[27, 9.85, 43]} />
+            <meshStandardMaterial color="#d8d1c5" roughness={0.85} />
+          </mesh>
+          <mesh castShadow receiveShadow position={[13.5, 4.92, 23.0]}>
+            <boxGeometry args={[11, 9.85, 3.0]} />
+            <meshStandardMaterial color="#cfc8bc" roughness={0.85} />
+          </mesh>
+        </>
+      )}
 
       {/* === STREET, SIDEWALK & PLANTER BED === */}
       <mesh receiveShadow position={[5.5, -0.08, frontZ + 4.5]}>

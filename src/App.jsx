@@ -29,7 +29,13 @@ export default function App() {
   const [showCeiling, setShowCeiling] = useState(true);
   const [showTerrace, setShowTerrace] = useState(false);
   const [timeOfDay, setTimeOfDay] = useState("day");
+  const [sunHour, setSunHour] = useState(12);
+  const [activeFloor, setActiveFloor] = useState("first");
   const [walkMode, setWalkMode] = useState(false);
+  const [measureMode, setMeasureMode] = useState(false);
+  const [measurePoints, setMeasurePoints] = useState([]);
+  const [undoStack, setUndoStack] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
   const [roomLights, setRoomLights] = useState({});
   const [focusedRoom, setFocusedRoom] = useState("all");
   const [autoRotate, setAutoRotate] = useState(false);
@@ -46,8 +52,60 @@ export default function App() {
   });
 
   const updateConfig = useCallback((updater) => {
-    setConfig((prev) => (typeof updater === "function" ? updater(prev) : updater));
+    setConfig((prev) => {
+      const next = typeof updater === "function" ? updater(prev) : updater;
+      setUndoStack((stack) => [...stack.slice(-29), prev]);
+      setRedoStack([]);
+      return next;
+    });
     setHasUnsavedChanges(true);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((stack) => {
+      if (stack.length === 0) return stack;
+      const previous = stack[stack.length - 1];
+      setConfig((curr) => {
+        setRedoStack((r) => [...r, curr]);
+        return previous;
+      });
+      setHasUnsavedChanges(true);
+      return stack.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((stack) => {
+      if (stack.length === 0) return stack;
+      const next = stack[stack.length - 1];
+      setConfig((curr) => {
+        setUndoStack((u) => [...u, curr]);
+        return next;
+      });
+      setHasUnsavedChanges(true);
+      return stack.slice(0, -1);
+    });
+  }, []);
+
+  const applyPreset = useCallback((preset) => {
+    if (preset === "evening") {
+      setTimeOfDay("night");
+      setShowTerrace(true);
+      setRoomLights({ hall: true, dining: true, kitchen: true, masterBedroom: true, bedroom2: true });
+    } else if (preset === "movie") {
+      setTimeOfDay("night");
+      setShowTerrace(false);
+      setRoomLights({ hall: false, dining: false, kitchen: false, masterBedroom: false, bedroom2: false });
+    } else if (preset === "morning") {
+      setTimeOfDay("day");
+      setSunHour(8);
+      setShowTerrace(false);
+      setRoomLights({ hall: false, dining: false, kitchen: false, masterBedroom: false, bedroom2: false });
+    }
+  }, []);
+
+  const handleAddMeasurePoint = useCallback((pt) => {
+    setMeasurePoints((prev) => (prev.length >= 2 ? [pt] : [...prev, pt]));
   }, []);
 
   const handleSave = useCallback(() => {
@@ -256,6 +314,56 @@ export default function App() {
           >
             {timeOfDay === "night" ? "🌙 Night" : "☀️ Day"}
           </button>
+          {timeOfDay === "day" && (
+            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
+              <span>Sun {sunHour}:00</span>
+              <input
+                type="range"
+                min="6"
+                max="18"
+                step="0.5"
+                value={sunHour}
+                onChange={(e) => setSunHour(Number(e.target.value))}
+                style={{ width: "75px" }}
+              />
+            </label>
+          )}
+          <select
+            value={activeFloor}
+            onChange={(e) => setActiveFloor(e.target.value)}
+            style={{
+              padding: "5px 8px",
+              background: "#161b22",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              fontSize: "13px"
+            }}
+          >
+            <option value="ground">Ground Floor</option>
+            <option value="first">First Floor</option>
+            <option value="terrace">Terrace Roof</option>
+          </select>
+          <select
+            defaultValue=""
+            onChange={(e) => {
+              if (e.target.value) applyPreset(e.target.value);
+              e.target.value = "";
+            }}
+            style={{
+              padding: "5px 8px",
+              background: "#161b22",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              fontSize: "13px"
+            }}
+          >
+            <option value="" disabled>Scene Presets</option>
+            <option value="evening">Evening Party</option>
+            <option value="movie">Movie Night</option>
+            <option value="morning">Morning Breeze</option>
+          </select>
           <button
             onClick={() => setWalkMode((prev) => !prev)}
             style={{
@@ -330,6 +438,18 @@ export default function App() {
           onBlueprint={() => printContractorBlueprint(config)}
           timeOfDay={timeOfDay}
           setTimeOfDay={setTimeOfDay}
+          sunHour={sunHour}
+          setSunHour={setSunHour}
+          activeFloor={activeFloor}
+          setActiveFloor={setActiveFloor}
+          onApplyPreset={applyPreset}
+          measureMode={measureMode}
+          setMeasureMode={setMeasureMode}
+          onClearMeasure={() => setMeasurePoints([])}
+          canUndo={undoStack.length > 0}
+          canRedo={redoStack.length > 0}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
           walkMode={walkMode}
           setWalkMode={setWalkMode}
           focusedRoom={focusedRoom}
@@ -358,8 +478,13 @@ export default function App() {
           showFrontElevation={showFrontElevation}
           showCeiling={showCeiling}
           showTerrace={showTerrace}
+          activeFloor={activeFloor}
           timeOfDay={timeOfDay}
+          sunHour={sunHour}
           walkMode={walkMode}
+          measureMode={measureMode}
+          measurePoints={measurePoints}
+          onAddMeasurePoint={handleAddMeasurePoint}
           roomLights={roomLights}
           onToggleLight={handleToggleLight}
           focusedRoom={focusedRoom}

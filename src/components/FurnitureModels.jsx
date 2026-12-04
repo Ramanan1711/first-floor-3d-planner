@@ -498,6 +498,48 @@ function WardrobeModel({ w, d, isLuxuryVanity = false }) {
   );
 }
 
+function StudyDeskModel({ w, d }) {
+  const deskH = 2.4;
+  return (
+    <group>
+      {/* Desk Top */}
+      <mesh castShadow receiveShadow position={[0, deskH, 0]}>
+        <boxGeometry args={[w, 0.16, d]} />
+        <meshStandardMaterial color="#d8c8b4" roughness={0.45} />
+      </mesh>
+      {/* Side Pedestal & Legs */}
+      <mesh castShadow position={[-w / 2 + 0.55, deskH / 2, 0]}>
+        <boxGeometry args={[0.9, deskH, d - 0.1]} />
+        <meshStandardMaterial color="#5c4636" roughness={0.55} />
+      </mesh>
+      <mesh castShadow position={[w / 2 - 0.15, deskH / 2, 0]}>
+        <boxGeometry args={[0.14, deskH, d - 0.1]} />
+        <meshStandardMaterial color="#3c4045" metalness={0.4} />
+      </mesh>
+      {/* Monitor */}
+      <mesh castShadow position={[0, deskH + 0.75, -d / 2 + 0.3]}>
+        <boxGeometry args={[1.6, 1.0, 0.08]} />
+        <meshStandardMaterial color="#111827" roughness={0.2} />
+      </mesh>
+      {/* Office Chair */}
+      <group position={[0, 0, d / 2 + 0.75]}>
+        <mesh castShadow position={[0, 1.2, 0]}>
+          <boxGeometry args={[1.2, 0.2, 1.2]} />
+          <meshStandardMaterial color="#334155" roughness={0.7} />
+        </mesh>
+        <mesh castShadow position={[0, 1.95, 0.5]}>
+          <boxGeometry args={[1.1, 1.3, 0.18]} />
+          <meshStandardMaterial color="#334155" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.6, 0]}>
+          <cylinderGeometry args={[0.1, 0.1, 1.1, 8]} />
+          <meshStandardMaterial color="#94a3b8" metalness={0.7} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 function Chair({ position, rotation = 0 }) {
   return (
     <group position={position} rotation={[0, rotation, 0]}>
@@ -627,6 +669,8 @@ export default function FurnitureModel({ item }) {
         return <CoffeeTableModel w={item.w} d={item.d} hasRug={item.hasRug} />;
       case "wardrobe":
         return <WardrobeModel w={item.w} d={item.d} isLuxuryVanity={item.isLuxuryVanity} />;
+      case "studyDesk":
+        return <StudyDeskModel w={item.w} d={item.d} />;
       case "table":
         return <TableModel w={item.w} d={item.d} />;
       case "appliance":

@@ -38,6 +38,18 @@ export default function ControlSidebar({
   setShowTerrace,
   timeOfDay,
   setTimeOfDay,
+  sunHour,
+  setSunHour,
+  activeFloor,
+  setActiveFloor,
+  onApplyPreset,
+  measureMode,
+  setMeasureMode,
+  onClearMeasure,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
   walkMode,
   setWalkMode,
   focusedRoom,
@@ -97,6 +109,7 @@ export default function ControlSidebar({
       coffeeTable: { w: 3.6, d: 2.2 },
       bed: { w: 6, d: 6 },
       wardrobe: { w: 5.5, d: 1.5 },
+      studyDesk: { w: 3.6, d: 1.8 },
       table: { w: 5.5, d: 3.5 },
       appliance: { w: 2.2, d: 2.2 }
     };
@@ -188,9 +201,9 @@ export default function ControlSidebar({
         </button>
       </div>
 
-      {/* Save & Reset */}
+      {/* Save, Reset, Undo & Redo */}
       <div style={{ marginBottom: "12px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
-        <div style={{ display: "flex", gap: "8px", marginBottom: "6px" }}>
+        <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
           <button
             onClick={onSave}
             style={{
@@ -222,10 +235,119 @@ export default function ControlSidebar({
             Reset
           </button>
         </div>
+        <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
+          <button
+            onClick={onUndo}
+            disabled={!canUndo}
+            style={{
+              flex: 1,
+              padding: "5px",
+              background: "#21262d",
+              color: canUndo ? "#fff" : "#484f58",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: canUndo ? "pointer" : "not-allowed",
+              fontSize: "12px"
+            }}
+          >
+            ↩ Undo
+          </button>
+          <button
+            onClick={onRedo}
+            disabled={!canRedo}
+            style={{
+              flex: 1,
+              padding: "5px",
+              background: "#21262d",
+              color: canRedo ? "#fff" : "#484f58",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: canRedo ? "pointer" : "not-allowed",
+              fontSize: "12px"
+            }}
+          >
+            ↪ Redo
+          </button>
+          <button
+            onClick={() => {
+              setMeasureMode((m) => !m);
+              if (measureMode) onClearMeasure();
+            }}
+            style={{
+              flex: 1,
+              padding: "5px",
+              background: measureMode ? "#ca8a04" : "#21262d",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              cursor: "pointer",
+              fontSize: "12px"
+            }}
+          >
+            {measureMode ? "Done 📏" : "📏 Tape"}
+          </button>
+        </div>
         <div style={{ fontSize: "12px", color: hasUnsavedChanges ? "#f2b84b" : "#8b949e" }}>
           {hasUnsavedChanges ? "● Unsaved changes" : lastSavedAt || "No saved changes yet"}
         </div>
       </div>
+
+      {/* Floor Switcher & Scene Presets */}
+      <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
+        <select
+          value={activeFloor}
+          onChange={(e) => setActiveFloor(e.target.value)}
+          style={{
+            flex: 1,
+            padding: "6px",
+            background: "#161b22",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            fontSize: "12px"
+          }}
+        >
+          <option value="ground">Ground Floor</option>
+          <option value="first">First Floor</option>
+          <option value="terrace">Terrace Roof</option>
+        </select>
+        <select
+          defaultValue=""
+          onChange={(e) => {
+            if (e.target.value) onApplyPreset(e.target.value);
+            e.target.value = "";
+          }}
+          style={{
+            flex: 1,
+            padding: "6px",
+            background: "#161b22",
+            color: "#fff",
+            border: "1px solid #30363d",
+            borderRadius: "4px",
+            fontSize: "12px"
+          }}
+        >
+          <option value="" disabled>Scene Presets</option>
+          <option value="evening">Evening Party</option>
+          <option value="movie">Movie Night</option>
+          <option value="morning">Morning Breeze</option>
+        </select>
+      </div>
+
+      {timeOfDay === "day" && (
+        <div style={{ marginBottom: "10px", fontSize: "12px" }}>
+          <label>Sun Time: {sunHour}:00</label>
+          <input
+            type="range"
+            min="6"
+            max="18"
+            step="0.5"
+            value={sunHour}
+            onChange={(e) => setSunHour(Number(e.target.value))}
+            style={{ width: "100%" }}
+          />
+        </div>
+      )}
 
       {/* Lighting, Walk-Through & Toggles */}
       <div style={{ display: "flex", gap: "6px", marginBottom: "10px" }}>
@@ -457,6 +579,7 @@ export default function ControlSidebar({
         <option value="coffeeTable">Coffee Table</option>
         <option value="bed">Bed</option>
         <option value="wardrobe">Wardrobe</option>
+        <option value="studyDesk">Study Desk & Chair</option>
         <option value="table">Dining Table / Desk</option>
         <option value="appliance">Appliance / Unit</option>
       </select>

@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Text, Environment } from "@react-three/drei";
+import { Line, OrbitControls, Text, Environment } from "@react-three/drei";
 import FurnitureModel from "./FurnitureModels";
 import FrontElevation from "./FrontElevation";
 import TerraceLevel from "./TerraceLevel";
+import GroundFloorInterior from "./GroundFloorInterior";
 import {
   PottedPlant,
   WindowFrame,
@@ -21,7 +22,9 @@ import {
   RoomElectrical,
   Curtains,
   WallArt,
-  RoomCeilingFixtures
+  RoomCeilingFixtures,
+  SplitAC,
+  PoojaNiche
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -445,6 +448,9 @@ function RoomBox({
 
           {/* North Wall Luxury Marble TV Unit & Console */}
           <WallTV position={[-2.0, 0.15, -depth / 2 + 0.25]} width={4.6} luxury />
+
+          {/* Split AC on Hall West Wall */}
+          <SplitAC position={[-width / 2 + 0.55, 8.2, -7.2]} rotation={[0, Math.PI / 2, 0]} />
         </>
       )}
 
@@ -459,7 +465,10 @@ function RoomBox({
           />
 
           {/* Framed Wall Art on Dining North Wall */}
-          <WallArt position={[0, 5.4, -depth / 2 + 0.28]} accent="#8c7a6b" width={3.4} height={2.1} />
+          <WallArt position={[1.5, 5.4, -depth / 2 + 0.28]} accent="#8c7a6b" width={3.4} height={2.1} />
+
+          {/* Backlit Pooja / Display Niche */}
+          <PoojaNiche position={[-width / 2 + 1.5, 0.15, -depth / 2 + 0.55]} />
 
           {/* Corner Plants */}
           <PottedPlant position={[width / 2 - 1.0, 0.15, -depth / 2 + 1.1]} scale={0.85} />
@@ -512,6 +521,7 @@ function RoomBox({
             rotation={[0, -Math.PI / 2, 0]}
             width={3.6}
           />
+          <SplitAC position={[width / 2 - 0.55, 8.2, -3.2]} rotation={[0, -Math.PI / 2, 0]} />
         </>
       )}
 
@@ -525,6 +535,7 @@ function RoomBox({
             rotation={[0, Math.PI / 2, 0]}
             width={3.4}
           />
+          <SplitAC position={[-width / 2 + 0.55, 8.2, -4.0]} rotation={[0, Math.PI / 2, 0]} />
         </>
       )}
 
@@ -792,8 +803,13 @@ export default function HouseScene({
   showFrontElevation,
   showCeiling,
   showTerrace = false,
+  activeFloor = "first",
   timeOfDay = "day",
+  sunHour = 12,
   walkMode = false,
+  measureMode = false,
+  measurePoints = [],
+  onAddMeasurePoint,
   roomLights = {},
   onToggleLight,
   focusedRoom = "all",
@@ -804,6 +820,13 @@ export default function HouseScene({
   onMoveFurniture
 }) {
   const isNight = timeOfDay === "night";
+  // Compute Sun Path from 6 AM (East +X) to 6 PM (West -X)
+  const sunAngle = ((sunHour - 6) / 12) * Math.PI;
+  const sunX = Math.cos(sunAngle) * 48;
+  const sunY = Math.max(8, Math.sin(sunAngle) * 46);
+  const sunZ = 18;
+  const isGoldenHour = sunHour < 8.5 || sunHour > 16.5;
+  const sunColor = isNight ? "#64748b" : isGoldenHour ? "#ffcf87" : "#ffffff";
   const [draggingId, setDraggingId] = useState(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, z: 0 });
 
@@ -830,10 +853,39 @@ export default function HouseScene({
   const handlePlanePointerMove = (event) => {
     if (!draggingId) return;
     event.stopPropagation();
-    const localX = event.point.x - HOUSE_OFFSET_X + dragOffset.x;
-    const localZ = event.point.z + dragOffset.z;
+    let localX = event.point.x - HOUSE_OFFSET_X + dragOffset.x;
+    let localZ = event.point.z + dragOffset.z;
+
+    // Magnetic Wall Snapping within 0.6 ft of room edges
+    const item = config.furniture.find((f) => f.id === draggingId);
+    const room = item ? config.rooms[item.room] : null;
+    if (item && room) {
+      const halfW = (Math.abs(Math.sin(item.rotation)) > 0.7 ? item.d : item.w) / 2;
+      const halfD = (Math.abs(Math.sin(item.rotation)) > 0.7 ? item.w : item.d) / 2;
+      const minX = room.x - room.width / 2 + 0.25 + halfW;
+      const maxX = room.x + room.width / 2 - 0.25 - halfW;
+      const minZ = room.z - room.depth / 2 + 0.25 + halfD;
+      const maxZ = room.z + room.depth / 2 - 0.25 - halfD;
+      if (Math.abs(localX - minX) < 0.6) localX = minX;
+      if (Math.abs(localX - maxX) < 0.6) localX = maxX;
+      if (Math.abs(localZ - minZ) < 0.6) localZ = minZ;
+      if (Math.abs(localZ - maxZ) < 0.6) localZ = maxZ;
+    }
+
     onMoveFurniture(draggingId, Math.round(localX * 2) / 2, Math.round(localZ * 2) / 2);
   };
+
+  let measureLabel = null;
+  if (measurePoints.length === 2) {
+    const [p1, p2] = measurePoints;
+    const dist = Math.hypot(p2[0] - p1[0], p2[2] - p1[2]);
+    const ft = Math.floor(dist);
+    const inches = Math.round((dist - ft) * 12);
+    measureLabel = {
+      pos: [(p1[0] + p2[0]) / 2, 1.4, (p1[2] + p2[2]) / 2],
+      text: `${ft}' ${inches}"`
+    };
+  }
 
   return (
     <Canvas
@@ -847,9 +899,9 @@ export default function HouseScene({
     >
       <ambientLight intensity={isNight ? 0.2 : 0.7} color={isNight ? "#93c5fd" : "#fff7ed"} />
       <directionalLight
-        position={[18, 45, 22]}
+        position={[sunX, sunY, sunZ]}
         intensity={isNight ? 0.25 : 1.35}
-        color={isNight ? "#64748b" : "#ffffff"}
+        color={sunColor}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -857,53 +909,100 @@ export default function HouseScene({
       <Environment preset={isNight ? "night" : "apartment"} />
 
       <group position={[HOUSE_OFFSET_X, 0, 0]}>
+        {activeFloor === "ground" && <GroundFloorInterior showLabels={showLabels} />}
+
         {/* First Floor Plan elevated to y = 10 above Ground Floor */}
-        <group position={[0, FIRST_FLOOR_Y, 0]}>
-          {Object.entries(config.rooms).map(([key, room]) => (
-            <RoomBox
-              key={key}
-              roomKey={key}
-              room={room}
-              wallHeight={config.wallHeight}
-              showLabels={showLabels}
-              showCeiling={showCeiling}
-              isLightOn={roomLights[key] ?? true}
-              isNight={isNight}
-              onToggleLight={onToggleLight}
-              cabinetColor={config.kitchenCabinetColor || "#3c4045"}
-            />
-          ))}
+        {activeFloor !== "ground" && (
+          <group position={[0, FIRST_FLOOR_Y, 0]}>
+            {Object.entries(config.rooms).map(([key, room]) => (
+              <RoomBox
+                key={key}
+                roomKey={key}
+                room={room}
+                wallHeight={config.wallHeight}
+                showLabels={showLabels}
+                showCeiling={showCeiling}
+                isLightOn={roomLights[key] ?? true}
+                isNight={isNight}
+                onToggleLight={onToggleLight}
+                cabinetColor={config.kitchenCabinetColor || "#3c4045"}
+              />
+            ))}
 
-          {config.furniture.map((item) => (
-            <FurnitureItem
-              key={item.id}
-              item={item}
-              isViewMode={isViewMode}
-              isSelected={selectedFurnitureId === item.id}
-              isDragging={draggingId === item.id}
-              onStartDrag={handleStartDrag}
-            />
-          ))}
+            {config.furniture.map((item) => (
+              <FurnitureItem
+                key={item.id}
+                item={item}
+                isViewMode={isViewMode || measureMode}
+                isSelected={selectedFurnitureId === item.id}
+                isDragging={draggingId === item.id}
+                onStartDrag={handleStartDrag}
+              />
+            ))}
 
-          {/* Invisible floor plane at first-floor level to capture smooth drag movements */}
-          {draggingId && (
-            <mesh
-              position={[0, FLOOR_TOP_Y, 0]}
-              rotation={[-Math.PI / 2, 0, 0]}
-              onPointerMove={handlePlanePointerMove}
-              onPointerUp={(e) => {
-                e.stopPropagation();
-                stopDragging();
-              }}
-            >
-              <planeGeometry args={[200, 200]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-          )}
-        </group>
+            {/* Click-to-Measure Tape Overlay */}
+            {measureMode && (
+              <mesh
+                position={[0, FLOOR_TOP_Y + 0.02, 0]}
+                rotation={[-Math.PI / 2, 0, 0]}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const lx = Math.round((e.point.x - HOUSE_OFFSET_X) * 4) / 4;
+                  const lz = Math.round(e.point.z * 4) / 4;
+                  onAddMeasurePoint?.([lx, FLOOR_TOP_Y + 0.2, lz]);
+                }}
+              >
+                <planeGeometry args={[60, 60]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            )}
 
-        {showFrontElevation && <FrontElevation isNight={isNight} />}
-        {showTerrace && <TerraceLevel />}
+            {measurePoints.map((pt, idx) => (
+              <mesh key={`mp-${idx}`} position={pt}>
+                <sphereGeometry args={[0.25, 12, 12]} />
+                <meshBasicMaterial color="#facc15" />
+              </mesh>
+            ))}
+
+            {measurePoints.length === 2 && (
+              <Line points={measurePoints} color="#facc15" lineWidth={3} />
+            )}
+
+            {measureLabel && (
+              <Text
+                position={measureLabel.pos}
+                rotation={[-Math.PI / 2, 0, 0]}
+                fontSize={0.95}
+                color="#facc15"
+                anchorX="center"
+                anchorY="middle"
+              >
+                {measureLabel.text}
+              </Text>
+            )}
+
+            {/* Invisible floor plane at first-floor level to capture smooth drag movements */}
+            {draggingId && (
+              <mesh
+                position={[0, FLOOR_TOP_Y, 0]}
+                rotation={[-Math.PI / 2, 0, 0]}
+                onPointerMove={handlePlanePointerMove}
+                onPointerUp={(e) => {
+                  e.stopPropagation();
+                  stopDragging();
+                }}
+              >
+                <planeGeometry args={[200, 200]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            )}
+          </group>
+        )}
+
+        {showFrontElevation && (
+          <FrontElevation isNight={isNight} hideGroundShell={activeFloor === "ground"} />
+        )}
+        {(showTerrace || activeFloor === "terrace") && <TerraceLevel />}
       </group>
 
       {walkMode ? (
