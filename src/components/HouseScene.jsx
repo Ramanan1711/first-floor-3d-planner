@@ -287,7 +287,7 @@ function RoomBox({
         />
       )}
 
-      {/* Master Bedroom North Wall with Security Balcony Door + Bathroom Doorway */}
+      {/* Master Bedroom North Wall with Bathroom Doorway (Left) + Security Balcony Door (Right) */}
       {isMaster && (
         <WallWithOpenings
           wallLength={width}
@@ -296,8 +296,8 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "securityDoor", offset: -width / 2 + 2.6, width: 4.4, height: 7.4 },
-            { type: "door", offset: -1.4, width: 2.6, height: 7.2 }
+            { type: "door", offset: 1.4, width: 2.6, height: 7.2 },
+            { type: "securityDoor", offset: width / 2 - 2.6, width: 4.4, height: 7.4 }
           ]}
         />
       )}
@@ -340,12 +340,26 @@ function RoomBox({
         />
       )}
 
-      {/* Left (West) Wall (Dining is open-plan; Bedroom 2 has door; Hall & Staircase have windows) */}
-      {!isDining && !isBalcony && !isBed2 && !isHall && !isStaircase && (
+      {/* Left (West) Wall (Dining is open-plan; Bedroom 2 has door; Hall, Staircase & Master have windows) */}
+      {!isDining && !isBalcony && !isBed2 && !isHall && !isStaircase && !isMaster && (
         <WallSegment
           position={[-width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
           color={wallColor}
+        />
+      )}
+
+      {isMaster && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          wallColor={wallColor}
+          position={[-width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: -1.1, width: 5.6, height: 4.2, sillHeight: 3.8 }
+          ]}
         />
       )}
 
@@ -391,12 +405,26 @@ function RoomBox({
         />
       )}
 
-      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining; Dining & Kitchen have windows) */}
-      {!isHall && !isBalcony && !isDining && !isKitchen && (
+      {/* Right (East) Wall (skip on Hall for open-plan Hall <-> Dining; Dining, Kitchen & Bed 2 have windows) */}
+      {!isHall && !isBalcony && !isDining && !isKitchen && !isBed2 && (
         <WallSegment
           position={[width / 2, wallHeight / 2, 0]}
           size={[wallT, wallHeight, depth]}
           color={wallColor}
+        />
+      )}
+
+      {isBed2 && (
+        <WallWithOpenings
+          wallLength={depth}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          wallColor={wallColor}
+          position={[width / 2, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          openings={[
+            { type: "window", offset: 0, width: 5.6, height: 4.2, sillHeight: 3.8 }
+          ]}
         />
       )}
 
@@ -533,8 +561,8 @@ function RoomBox({
 
       {isMaster && (
         <>
-          {/* Fluted Wood West Accent Wall */}
-          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} />
+          {/* Fluted Wood West Accent Wall (wainscot height below bedroom window) */}
+          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} height={3.6} />
           {/* TV on East Shared Spine Wall */}
           <WallTV
             position={[width / 2 - 0.35, 0.15, 0]}
@@ -547,8 +575,8 @@ function RoomBox({
 
       {isBed2 && (
         <>
-          {/* Fluted Wood East Accent Wall behind Bed 2 */}
-          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} />
+          {/* Fluted Wood East Accent Wall behind Bed 2 (wainscot height below bedroom window) */}
+          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} height={3.6} />
           {/* TV on West Shared Spine Wall */}
           <WallTV
             position={[-width / 2 + 0.35, 0.15, 0]}

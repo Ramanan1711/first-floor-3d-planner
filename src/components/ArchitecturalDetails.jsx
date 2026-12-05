@@ -1352,17 +1352,29 @@ export function RoomCeilingFixtures({ roomKey, wallHeight, isLightOn = true, isN
   const y = wallHeight - 1.2;
   switch (roomKey) {
     case "hall":
-      return <Chandelier position={[-1.5, y, 2.5]} isLightOn={isLightOn} isNight={isNight} />;
+      return (
+        <group>
+          <Chandelier position={[-1.5, y, 2.0]} isLightOn={isLightOn} isNight={isNight} />
+          <CeilingFan position={[-1.5, y, -4.5]} isLightOn={isLightOn} isNight={isNight} />
+          <CeilingFan position={[-1.5, y, 8.2]} isLightOn={isLightOn} isNight={isNight} />
+        </group>
+      );
     case "dining":
-      return <Chandelier position={[0, y, 0]} isLightOn={isLightOn} isNight={isNight} />;
+      return (
+        <group>
+          <Chandelier position={[0, y, 1.8]} isLightOn={isLightOn} isNight={isNight} />
+          <CeilingFan position={[0, y, -2.2]} isLightOn={isLightOn} isNight={isNight} />
+        </group>
+      );
     case "masterBedroom":
     case "bedroom2":
       return <CeilingFan position={[0, y, 0]} isLightOn={isLightOn} isNight={isNight} />;
     case "kitchen":
       return (
         <group>
-          <PendantLight position={[1.2, y, -3.2]} isLightOn={isLightOn} isNight={isNight} />
-          <PendantLight position={[1.2, y, 1.2]} isLightOn={isLightOn} isNight={isNight} />
+          <PendantLight position={[1.2, y, -4.2]} isLightOn={isLightOn} isNight={isNight} />
+          <PendantLight position={[1.2, y, 2.2]} isLightOn={isLightOn} isNight={isNight} />
+          <CeilingFan position={[-0.6, y, -1.0]} isLightOn={isLightOn} isNight={isNight} />
         </group>
       );
     default:
