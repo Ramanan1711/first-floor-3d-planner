@@ -42,6 +42,10 @@ export default function ControlSidebar({
   setShowMep,
   showSecurity,
   setShowSecurity,
+  showHuman,
+  setShowHuman,
+  humanRoom,
+  setHumanRoom,
   snapshots,
   onSaveSnapshot,
   onLoadSnapshot,
@@ -465,7 +469,36 @@ export default function ControlSidebar({
         <label style={{ cursor: "pointer" }}>
           <input type="checkbox" checked={showSecurity} onChange={(e) => setShowSecurity(e.target.checked)} /> 🔒 Security
         </label>
+        <label style={{ cursor: "pointer" }}>
+          <input type="checkbox" checked={showHuman} onChange={(e) => setShowHuman(e.target.checked)} /> 🧍 Human Scale
+        </label>
       </div>
+
+      {showHuman && (
+        <div style={{ marginBottom: "10px", display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
+          <span>Human Room:</span>
+          <select
+            value={humanRoom}
+            onChange={(e) => setHumanRoom(e.target.value)}
+            style={{
+              flex: 1,
+              padding: "5px",
+              background: "#161b22",
+              color: "#fff",
+              border: "1px solid #30363d",
+              borderRadius: "4px",
+              fontSize: "12px"
+            }}
+          >
+            <option value="all">All Rooms</option>
+            {Object.entries(config.rooms).map(([key, room]) => (
+              <option key={key} value={key}>
+                {room.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* Design Snapshots (Option A / B / C) */}
       <div style={{ marginBottom: "10px", padding: "8px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>

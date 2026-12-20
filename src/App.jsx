@@ -50,6 +50,8 @@ export default function App() {
   const [showCompass, setShowCompass] = useState(true);
   const [showMep, setShowMep] = useState(false);
   const [showSecurity, setShowSecurity] = useState(false);
+  const [showHuman, setShowHuman] = useState(true);
+  const [humanRoom, setHumanRoom] = useState("hall");
   const [snapshots, setSnapshots] = useState(loadSnapshots);
   const [tourActive, setTourActive] = useState(false);
   const [shareStatus, setShareStatus] = useState("");
@@ -360,6 +362,35 @@ export default function App() {
             />{" "}
             Compass
           </label>
+          <label style={{ fontSize: "13px", cursor: "pointer", display: "flex", alignItems: "center", gap: "4px" }}>
+            <input
+              type="checkbox"
+              checked={showHuman}
+              onChange={(e) => setShowHuman(e.target.checked)}
+            />
+            <span>Human</span>
+            {showHuman && (
+              <select
+                value={humanRoom}
+                onChange={(e) => setHumanRoom(e.target.value)}
+                style={{
+                  padding: "3px 6px",
+                  background: "#161b22",
+                  color: "#fff",
+                  border: "1px solid #30363d",
+                  borderRadius: "4px",
+                  fontSize: "12px"
+                }}
+              >
+                <option value="all">All Rooms</option>
+                {Object.entries(config.rooms).map(([key, room]) => (
+                  <option key={key} value={key}>
+                    {room.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </label>
           <button
             onClick={() => setShowMep((p) => !p)}
             style={{
@@ -593,6 +624,10 @@ export default function App() {
           setShowMep={setShowMep}
           showSecurity={showSecurity}
           setShowSecurity={setShowSecurity}
+          showHuman={showHuman}
+          setShowHuman={setShowHuman}
+          humanRoom={humanRoom}
+          setHumanRoom={setHumanRoom}
           snapshots={snapshots}
           onSaveSnapshot={handleSaveSnapshot}
           onLoadSnapshot={handleLoadSnapshot}
@@ -646,6 +681,8 @@ export default function App() {
           showCompass={showCompass}
           showMep={showMep}
           showSecurity={showSecurity}
+          showHuman={showHuman}
+          humanRoom={humanRoom}
           activeFloor={activeFloor}
           timeOfDay={timeOfDay}
           sunHour={sunHour}

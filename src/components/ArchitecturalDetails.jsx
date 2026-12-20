@@ -908,6 +908,60 @@ export function SecurityOverlay() {
   );
 }
 
+export function DummyHuman({ position = [0, 0, 0], rotation = [0, 0, 0] }) {
+  // ~5'8" (5.7 ft) human scale reference figure
+  const skin = "#e0b694";
+  const shirt = "#3b82f6";
+  const pants = "#1e293b";
+
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Left & Right Legs + Shoes */}
+      {[-0.22, 0.22].map((lx, idx) => (
+        <group key={`leg-${idx}`} position={[lx, 0, 0]}>
+          <mesh castShadow position={[0, 0.12, 0.08]}>
+            <boxGeometry args={[0.26, 0.24, 0.45]} />
+            <meshStandardMaterial color="#111827" roughness={0.6} />
+          </mesh>
+          <mesh castShadow position={[0, 1.5, 0]}>
+            <cylinderGeometry args={[0.16, 0.13, 2.55, 12]} />
+            <meshStandardMaterial color={pants} roughness={0.75} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Torso */}
+      <mesh castShadow position={[0, 3.65, 0]}>
+        <boxGeometry args={[0.95, 1.75, 0.5]} />
+        <meshStandardMaterial color={shirt} roughness={0.7} />
+      </mesh>
+
+      {/* Left & Right Arms */}
+      {[-0.62, 0.62].map((ax, idx) => (
+        <mesh key={`arm-${idx}`} castShadow position={[ax, 3.55, 0]}>
+          <cylinderGeometry args={[0.12, 0.1, 1.65, 10]} />
+          <meshStandardMaterial color={shirt} roughness={0.7} />
+        </mesh>
+      ))}
+
+      {/* Neck & Head */}
+      <mesh castShadow position={[0, 4.65, 0]}>
+        <cylinderGeometry args={[0.14, 0.15, 0.25, 10]} />
+        <meshStandardMaterial color={skin} roughness={0.6} />
+      </mesh>
+      <mesh castShadow position={[0, 5.15, 0]}>
+        <sphereGeometry args={[0.38, 16, 16]} />
+        <meshStandardMaterial color={skin} roughness={0.6} />
+      </mesh>
+      {/* Hair */}
+      <mesh position={[0, 5.32, -0.04]}>
+        <sphereGeometry args={[0.39, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
+        <meshStandardMaterial color="#1f2937" roughness={0.8} />
+      </mesh>
+    </group>
+  );
+}
+
 export function FalseCeiling({ width, depth, wallHeight, isLightOn = true, isNight = false }) {
   const y = wallHeight - 0.25;
   const border = Math.min(1.2, width * 0.18, depth * 0.18);

@@ -27,7 +27,8 @@ import {
   PoojaNiche,
   CompassRose,
   MepOverlay,
-  SecurityOverlay
+  SecurityOverlay,
+  DummyHuman
 } from "./ArchitecturalDetails";
 
 const HOUSE_OFFSET_X = -6;
@@ -223,6 +224,8 @@ function RoomBox({
   wallHeight,
   showLabels,
   showCeiling,
+  showHuman,
+  humanRoom,
   isLightOn,
   isNight,
   onToggleLight,
@@ -386,7 +389,7 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: openingOffsets.hallWindow ?? -1, width: 9.5, height: 6.2, sillHeight: 1.7 }
+            { type: "window", offset: openingOffsets.hallWindow ?? -1, width: 9.5, height: 6.0, sillHeight: 2.0 }
           ]}
         />
       )}
@@ -628,6 +631,24 @@ function RoomBox({
           isNight={isNight}
         />
       )}
+
+      {/* Optional Dummy Human (5'8") for Scale in Any Room */}
+      {showHuman && (humanRoom === "all" || humanRoom === roomKey) && (() => {
+        const spots = {
+          hall: { pos: [-width / 2 + 1.8, 0.15, -2.5], rot: [0, -Math.PI / 2, 0] },
+          dining: { pos: [width / 2 - 2.0, 0.15, -2.2], rot: [0, Math.PI / 2, 0] },
+          kitchen: { pos: [-1.5, 0.15, -1.0], rot: [0, 0, 0] },
+          masterBedroom: { pos: [1.0, 0.15, 0.5], rot: [0, -Math.PI / 2, 0] },
+          bedroom2: { pos: [-1.2, 0.15, 1.5], rot: [0, Math.PI / 2, 0] },
+          staircase: { pos: [width * 0.25, 0.15, 0.5], rot: [0, Math.PI, 0] },
+          masterBalcony: { pos: [0, 0.15, -0.5], rot: [0, Math.PI, 0] },
+          bed2Balcony: { pos: [0, 0.15, -0.5], rot: [0, Math.PI, 0] },
+          masterBath: { pos: [0, 0.15, 0.5], rot: [0, 0, 0] },
+          bed2Bath: { pos: [0, 0.15, 0.5], rot: [0, 0, 0] }
+        };
+        const spot = spots[roomKey] || { pos: [0, 0.15, 0], rot: [0, 0, 0] };
+        return <DummyHuman position={spot.pos} rotation={spot.rot} />;
+      })()}
 
       {/* Dimension Label */}
       {showLabels && (
@@ -888,6 +909,8 @@ export default function HouseScene({
   showCompass = true,
   showMep = false,
   showSecurity = false,
+  showHuman = true,
+  humanRoom = "hall",
   activeFloor = "first",
   timeOfDay = "day",
   sunHour = 12,
@@ -1007,6 +1030,8 @@ export default function HouseScene({
                 wallHeight={config.wallHeight}
                 showLabels={showLabels}
                 showCeiling={showCeiling}
+                showHuman={showHuman}
+                humanRoom={humanRoom}
                 isLightOn={roomLights[key] ?? true}
                 isNight={isNight}
                 onToggleLight={onToggleLight}
