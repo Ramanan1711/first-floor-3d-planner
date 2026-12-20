@@ -812,8 +812,88 @@ export function BathroomDetails({ width, depth, mirrorSide = "left" }) {
   );
 }
 
-export function BalconyDetails({ width, depth, variant = "master" }) {
+function ChesterfieldSofa({ position = [0, 0, 0], rotation = [0, 0, 0], w = 3.6, d = 1.9 }) {
+  const upholstery = "#9e7b5f";
+  const tuftColor = "#7a5b42";
+  const gold = "#d4af37";
+
+  return (
+    <group position={position} rotation={rotation}>
+      {/* Turned Wood Legs with Gold Ferrules */}
+      {[
+        [-w / 2 + 0.25, 0.18, -d / 2 + 0.25],
+        [w / 2 - 0.25, 0.18, -d / 2 + 0.25],
+        [-w / 2 + 0.25, 0.18, d / 2 - 0.25],
+        [w / 2 - 0.25, 0.18, d / 2 - 0.25]
+      ].map(([lx, ly, lz], idx) => (
+        <mesh key={`cleg-${idx}`} castShadow position={[lx, ly, lz]}>
+          <cylinderGeometry args={[0.08, 0.05, 0.36, 10]} />
+          <meshStandardMaterial color="#3b2a1e" roughness={0.5} />
+        </mesh>
+      ))}
+
+      {/* Base Frame + Gold Trim */}
+      <mesh castShadow receiveShadow position={[0, 0.52, 0]}>
+        <boxGeometry args={[w - 0.1, 0.36, d - 0.1]} />
+        <meshStandardMaterial color={upholstery} roughness={0.75} />
+      </mesh>
+      <mesh position={[0, 0.36, d / 2 - 0.04]}>
+        <boxGeometry args={[w - 0.12, 0.05, 0.04]} />
+        <meshStandardMaterial color={gold} metalness={0.85} roughness={0.2} />
+      </mesh>
+
+      {/* Two Plush Seat Cushions */}
+      {[-w * 0.18, w * 0.18].map((cx, idx) => (
+        <mesh key={`cseat-${idx}`} castShadow receiveShadow position={[cx, 0.88, 0.1]}>
+          <boxGeometry args={[w * 0.35, 0.38, d - 0.65]} />
+          <meshStandardMaterial color="#b39074" roughness={0.8} />
+        </mesh>
+      ))}
+
+      {/* Signature Even-Height Rolled Backrest */}
+      <mesh castShadow receiveShadow position={[0, 1.32, -d / 2 + 0.28]}>
+        <boxGeometry args={[w - 0.4, 1.25, 0.46]} />
+        <meshStandardMaterial color={upholstery} roughness={0.75} />
+      </mesh>
+      <mesh castShadow position={[0, 1.92, -d / 2 + 0.28]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.24, 0.24, w - 0.2, 14]} />
+        <meshStandardMaterial color={upholstery} roughness={0.75} />
+      </mesh>
+
+      {/* Rolled Chesterfield Armrests (same height as backrest) */}
+      {[-w / 2 + 0.28, w / 2 - 0.28].map((ax, idx) => (
+        <group key={`carm-${idx}`} position={[ax, 0, 0]}>
+          <mesh castShadow receiveShadow position={[0, 1.25, 0]}>
+            <boxGeometry args={[0.48, 1.2, d - 0.1]} />
+            <meshStandardMaterial color={upholstery} roughness={0.75} />
+          </mesh>
+          <mesh castShadow position={[0, 1.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.26, 0.26, d - 0.08, 14]} />
+            <meshStandardMaterial color={upholstery} roughness={0.75} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Deep Tufted Buttons across Backrest */}
+      {[-1.0, -0.5, 0, 0.5, 1.0].map((bx, idx) => (
+        <React.Fragment key={`tuft-${idx}`}>
+          <mesh position={[bx, 1.48, -d / 2 + 0.52]}>
+            <sphereGeometry args={[0.045, 8, 8]} />
+            <meshStandardMaterial color={tuftColor} roughness={0.6} />
+          </mesh>
+          <mesh position={[bx + (idx % 2 === 0 ? 0.18 : -0.18), 1.18, -d / 2 + 0.52]}>
+            <sphereGeometry args={[0.045, 8, 8]} />
+            <meshStandardMaterial color={tuftColor} roughness={0.6} />
+          </mesh>
+        </React.Fragment>
+      ))}
+    </group>
+  );
+}
+
+export function BalconyDetails({ width, depth }) {
   const winW = Math.max(2.4, width - 0.9);
+  const sofaW = Math.min(3.8, width - 0.7);
   return (
     <group>
       {/* Safety Grille Bars across Closed Balcony North Window */}
@@ -836,57 +916,20 @@ export function BalconyDetails({ width, depth, variant = "master" }) {
       <PottedPlant position={[-width / 2 + 0.7, 0.15, -depth / 2 + 0.8]} scale={1.1} />
       <PottedPlant position={[width / 2 - 0.7, 0.15, -depth / 2 + 0.8]} scale={0.95} />
 
-      {variant === "master" ? (
-        <group position={[0, 0.15, 0.7]}>
-          {/* Cozy Swing Chair Stand & Basket */}
-          <group position={[-0.7, 0, 0]}>
-            <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[0.75, 0.9, 20]} />
-              <meshStandardMaterial color="#27272a" metalness={0.6} side={2} />
-            </mesh>
-            <mesh position={[0, 2.3, -0.5]}>
-              <cylinderGeometry args={[0.06, 0.06, 4.5, 8]} />
-              <meshStandardMaterial color="#27272a" metalness={0.6} />
-            </mesh>
-            <mesh castShadow position={[0, 2.0, 0.1]}>
-              <sphereGeometry args={[0.85, 14, 12, 0, Math.PI * 1.4]} />
-              <meshStandardMaterial color="#a68a64" roughness={0.8} side={2} />
-            </mesh>
-          </group>
-          {/* Small Round Bistro Table */}
-          <group position={[1.1, 0, 0.2]}>
-            <mesh castShadow position={[0, 1.35, 0]}>
-              <cylinderGeometry args={[0.65, 0.65, 0.1, 16]} />
-              <meshStandardMaterial color="#e5e0d8" roughness={0.35} />
-            </mesh>
-            <mesh position={[0, 0.68, 0]}>
-              <cylinderGeometry args={[0.07, 0.1, 1.35, 10]} />
-              <meshStandardMaterial color="#27272a" metalness={0.6} />
-            </mesh>
-          </group>
-        </group>
-      ) : (
-        <group position={[0, 0.15, 0]}>
-          {/* Planter Bench */}
-          <mesh castShadow position={[0, 0.6, 1.2]}>
-            <boxGeometry args={[width - 1.0, 0.9, 1.0]} />
-            <meshStandardMaterial color="#8f6a4a" roughness={0.7} />
+      {/* Luxe Grace Chesterfield Luxo Sofa + Gold-Framed Marble Side Table */}
+      <group position={[0, 0.15, 0.1]}>
+        <ChesterfieldSofa position={[0, 0, -0.55]} w={sofaW} d={1.85} />
+        <group position={[width * 0.28, 0, 0.95]}>
+          <mesh castShadow position={[0, 1.15, 0]}>
+            <cylinderGeometry args={[0.45, 0.45, 0.08, 16]} />
+            <meshStandardMaterial color="#f5f2ec" roughness={0.2} />
           </mesh>
-          {/* Wall-Mounted Drying Rack */}
-          <group position={[-width / 2 + 0.35, 3.8, 0.5]}>
-            <mesh>
-              <boxGeometry args={[0.12, 0.12, 2.6]} />
-              <meshStandardMaterial color="#cbd5e1" metalness={0.7} />
-            </mesh>
-            {[-0.9, -0.3, 0.3, 0.9].map((rz, idx) => (
-              <mesh key={`rack-${idx}`} position={[0.45, 0, rz]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.025, 0.025, 0.9, 8]} />
-                <meshStandardMaterial color="#e2e8f0" metalness={0.8} />
-              </mesh>
-            ))}
-          </group>
+          <mesh position={[0, 0.58, 0]}>
+            <cylinderGeometry args={[0.06, 0.08, 1.14, 10]} />
+            <meshStandardMaterial color="#d4af37" metalness={0.85} roughness={0.2} />
+          </mesh>
         </group>
-      )}
+      </group>
     </group>
   );
 }

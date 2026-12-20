@@ -103,7 +103,6 @@ export default function ControlSidebar({
       } else if (roomKey === "bedroom2" && template === "king") {
         nextRoomFurn = [
           { id: "bed-2", type: "bed", room: "bedroom2", x: 15.9, z: -8.5, w: 6, d: 5.5, rotation: -Math.PI / 2, hasNightstands: true, hasRug: true },
-          { id: "bed2-armchair", type: "armchair", room: "bedroom2", x: 13.45, z: -15.0, w: 2.3, d: 2.3, rotation: 0 },
           { id: "bed2-wardrobe", type: "wardrobe", room: "bedroom2", x: 15.3, z: -1.5, w: 7, d: 1.5, rotation: Math.PI, isLuxuryVanity: true }
         ];
       } else if (roomKey === "bedroom2" && template === "twin") {
