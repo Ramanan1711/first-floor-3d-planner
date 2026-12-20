@@ -263,6 +263,19 @@ function RoomBox({
         />
       )}
 
+      {/* Balcony North Wall (Closed Balcony with Parapet + Large Window) */}
+      {isBalcony && (
+        <WallWithOpenings
+          wallLength={width}
+          wallHeight={wallHeight}
+          wallThickness={wallT}
+          wallColor={wallColor}
+          position={[0, 0, -depth / 2]}
+          openings={[
+            { type: "window", offset: 0, width: Math.max(2.4, width - 0.9), height: 5.0, sillHeight: 3.2 }
+          ]}
+        />
+      )}
       {/* Bathroom North Wall with High Ventilation Window */}
       {isBath && (
         <WallWithOpenings
@@ -277,7 +290,7 @@ function RoomBox({
         />
       )}
 
-      {/* Bedroom 2 North Wall with Bathroom Doorway + Security Balcony Door */}
+      {/* Bedroom 2 North Wall with Bathroom Doorway + Open Walk-In Balcony Archway */}
       {isBed2 && (
         <WallWithOpenings
           wallLength={width}
@@ -287,12 +300,12 @@ function RoomBox({
           position={[0, 0, -depth / 2]}
           openings={[
             { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 },
-            { type: "securityDoor", offset: width / 2 - 2.0, width: 3.6, height: 7.4 }
+            { type: "archway", offset: width / 2 - 2.0, width: 3.6, height: 8.0 }
           ]}
         />
       )}
 
-      {/* Master Bedroom North Wall with Bathroom Doorway (Left) + Security Balcony Door (Right) */}
+      {/* Master Bedroom North Wall with Bathroom Doorway (Left) + Open Walk-In Balcony Archway (Right) */}
       {isMaster && (
         <WallWithOpenings
           wallLength={width}
@@ -302,7 +315,7 @@ function RoomBox({
           position={[0, 0, -depth / 2]}
           openings={[
             { type: "door", offset: 1.4, width: 2.6, height: 7.2 },
-            { type: "securityDoor", offset: width / 2 - 2.6, width: 4.4, height: 7.4 }
+            { type: "archway", offset: width / 2 - 2.6, width: 4.4, height: 8.0 }
           ]}
         />
       )}
@@ -475,18 +488,18 @@ function RoomBox({
         />
       )}
 
-      {/* Balcony side divider walls */}
+      {/* Closed Balcony full-height side divider walls */}
       {isBalcony && (
         <>
           <WallSegment
-            position={[-width / 2, 2.2, 0]}
-            size={[0.3, 4.4, depth]}
-            color="#e5e0d8"
+            position={[-width / 2, wallHeight / 2, 0]}
+            size={[0.35, wallHeight, depth]}
+            color={wallColor}
           />
           <WallSegment
-            position={[width / 2, 2.2, 0]}
-            size={[0.3, 4.4, depth]}
-            color="#e5e0d8"
+            position={[width / 2, wallHeight / 2, 0]}
+            size={[0.35, wallHeight, depth]}
+            color={wallColor}
           />
         </>
       )}

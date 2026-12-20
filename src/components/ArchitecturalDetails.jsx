@@ -813,18 +813,24 @@ export function BathroomDetails({ width, depth, mirrorSide = "left" }) {
 }
 
 export function BalconyDetails({ width, depth, variant = "master" }) {
+  const winW = Math.max(2.4, width - 0.9);
   return (
     <group>
-      {/* Glass Railing along North Edge */}
-      <mesh position={[0, 1.7, -depth / 2 + 0.15]}>
-        <boxGeometry args={[width - 0.2, 3.1, 0.12]} />
-        <meshStandardMaterial color="#b7d5e5" transparent opacity={0.38} roughness={0.1} />
-      </mesh>
-      {/* Top Metal Rail */}
-      <mesh position={[0, 3.3, -depth / 2 + 0.15]}>
-        <boxGeometry args={[width, 0.14, 0.22]} />
-        <meshStandardMaterial color="#4b5563" metalness={0.6} roughness={0.3} />
-      </mesh>
+      {/* Safety Grille Bars across Closed Balcony North Window */}
+      <group position={[0, 5.7, -depth / 2 + 0.12]}>
+        {[-1.6, 0, 1.6].map((y, idx) => (
+          <mesh key={`bgrille-h-${idx}`} position={[0, y, 0]}>
+            <boxGeometry args={[winW, 0.06, 0.08]} />
+            <meshStandardMaterial color="#272b30" metalness={0.7} roughness={0.3} />
+          </mesh>
+        ))}
+        {[-winW * 0.3, 0, winW * 0.3].map((x, idx) => (
+          <mesh key={`bgrille-v-${idx}`} position={[x, 0, 0]}>
+            <boxGeometry args={[0.06, 4.9, 0.08]} />
+            <meshStandardMaterial color="#272b30" metalness={0.7} roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
 
       {/* Balcony Corner Plants */}
       <PottedPlant position={[-width / 2 + 0.7, 0.15, -depth / 2 + 0.8]} scale={1.1} />
