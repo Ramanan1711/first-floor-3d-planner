@@ -134,6 +134,8 @@ function WallWithOpenings({
           position={[op.offset, sillH + opHeight / 2, 0]}
           width={op.width}
           height={opHeight}
+          sillHeight={sillH}
+          showDimensions={op.showDimensions}
         />
       );
     }
@@ -389,7 +391,14 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: openingOffsets.hallWindow ?? -1, width: 9.5, height: 6.0, sillHeight: 2.0 }
+            {
+              type: "window",
+              offset: openingOffsets.hallWindow ?? -1,
+              width: 9.5,
+              height: 6.0,
+              sillHeight: 2.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -454,7 +463,14 @@ function RoomBox({
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: openingOffsets.diningWindow ?? 0, width: 6.8, height: 6.2, sillHeight: 1.7 }
+            {
+              type: "window",
+              offset: openingOffsets.diningWindow ?? 0,
+              width: 6.0,
+              height: 6.0,
+              sillHeight: 2.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -510,7 +526,7 @@ function RoomBox({
           <Curtains
             position={[width / 2 - 0.45, 4.4, 0]}
             rotation={[0, -Math.PI / 2, 0]}
-            span={6.8}
+            span={6.0}
             height={8.4}
           />
 

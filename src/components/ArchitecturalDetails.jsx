@@ -27,7 +27,14 @@ export function PottedPlant({ position, scale = 1 }) {
   );
 }
 
-export function WindowFrame({ position, rotation = [0, 0, 0], width = 6, height = 5.5 }) {
+export function WindowFrame({
+  position,
+  rotation = [0, 0, 0],
+  width = 6,
+  height = 5.5,
+  sillHeight,
+  showDimensions = false
+}) {
   const frameThick = 0.28;
   return (
     <group position={position} rotation={rotation}>
@@ -70,6 +77,28 @@ export function WindowFrame({ position, rotation = [0, 0, 0], width = 6, height 
           side={2}
         />
       </mesh>
+
+      {/* Visual Architectural Dimension Lines (Width, Height, Sill) */}
+      {showDimensions && (
+        <group position={[0, 0, 0.28]}>
+          {/* Width Dimension Line above Window */}
+          <Line points={[[-width / 2, height / 2 + 0.45, 0], [width / 2, height / 2 + 0.45, 0]]} color="#facc15" lineWidth={2} />
+          <Text position={[0, height / 2 + 0.85, 0]} fontSize={0.52} color="#facc15" anchorX="center" anchorY="middle">
+            {`${width}' W`}
+          </Text>
+          {/* Height Dimension Line beside Window */}
+          <Line points={[[width / 2 + 0.45, -height / 2, 0], [width / 2 + 0.45, height / 2, 0]]} color="#facc15" lineWidth={2} />
+          <Text position={[width / 2 + 1.15, 0, 0]} fontSize={0.5} color="#facc15" anchorX="center" anchorY="middle">
+            {`${height}' H`}
+          </Text>
+          {/* Sill Height Label */}
+          {sillHeight !== undefined && (
+            <Text position={[0, -height / 2 - 0.5, 0]} fontSize={0.44} color="#93c5fd" anchorX="center" anchorY="middle">
+              {`Sill ${sillHeight}'`}
+            </Text>
+          )}
+        </group>
+      )}
     </group>
   );
 }
