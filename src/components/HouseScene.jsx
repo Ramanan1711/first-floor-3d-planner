@@ -290,7 +290,7 @@ function RoomBox({
         />
       )}
 
-      {/* Bedroom 2 North Wall with Bathroom Doorway + Open Walk-In Balcony Archway */}
+      {/* Bedroom 2 North Wall with Bathroom Doorway only (closed to Bedroom Balcony removed) */}
       {isBed2 && (
         <WallWithOpenings
           wallLength={width}
@@ -299,8 +299,7 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 },
-            { type: "archway", offset: width / 2 - 2.0, width: 3.6, height: 8.0 }
+            { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 }
           ]}
         />
       )}
@@ -314,7 +313,7 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "door", offset: 1.4, width: 2.6, height: 7.2 },
+            { type: "door", offset: 0.7, width: 2.6, height: 7.2 },
             { type: "archway", offset: width / 2 - 2.6, width: 4.4, height: 8.0 }
           ]}
         />

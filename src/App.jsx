@@ -38,7 +38,7 @@ function loadSavedConfig() {
   return initialHouseConfig;
 }
 
-const TOUR_STOPS = ["hall", "dining", "kitchen", "masterBedroom", "bedroom2", "masterBalcony", "bed2Balcony"];
+const TOUR_STOPS = ["hall", "dining", "kitchen", "masterBedroom", "bedroom2", "masterBalcony"];
 
 const headerBtn = (active = false, activeBg = "#1f6feb") => ({
   padding: "5px 10px",
