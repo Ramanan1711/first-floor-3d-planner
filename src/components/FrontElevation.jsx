@@ -377,11 +377,11 @@ export default function FrontElevation({ isNight = false, hideGroundShell = fals
       ))}
       <FoliageCluster position={[2.0, 11.0, 24.8]} count={4} spread={1.2} />
 
-      {/* === RIGHT CANTILEVERED KITCHEN BOX (x: 8 to 19, exact match with Kitchen!) === */}
+      {/* === RIGHT CANTILEVERED KITCHEN BOX (x: 8 to 19) & FRONT PATH SPACE (z: 20.5 to 24.5) === */}
       <group position={[13.5, 15, 25.1]}>
-        {/* Bottom Slab Extension (z: 24.5 to 25.7) */}
-        <mesh castShadow receiveShadow position={[0, -4.98, 0]}>
-          <boxGeometry args={[11.0, 0.34, 1.2]} />
+        {/* Front Path / Walkway Slab between Kitchen South Wall (z = 20.5) and Front Elevation (z = 25.7) */}
+        <mesh castShadow receiveShadow position={[0, -4.98, -2.0]}>
+          <boxGeometry args={[11.0, 0.34, 5.2]} />
           <meshStandardMaterial color={cream} roughness={0.65} />
         </mesh>
 

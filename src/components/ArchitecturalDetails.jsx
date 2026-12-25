@@ -681,12 +681,12 @@ export function KitchenDetails({ width, depth, cabinetColor = "#3c4045" }) {
         <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
       {/* East Upper Cabinets (flanking East Window) */}
-      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, -4.6]}>
-        <boxGeometry args={[1.3, 2.4, 3.2]} />
+      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, -4.2]}>
+        <boxGeometry args={[1.3, 2.4, 2.6]} />
         <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
-      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, 4.4]}>
-        <boxGeometry args={[1.3, 2.4, 3.2]} />
+      <mesh castShadow receiveShadow position={[width / 2 - 0.8, 7.6, 4.2]}>
+        <boxGeometry args={[1.3, 2.4, 2.6]} />
         <meshStandardMaterial color={cabinetColor} roughness={0.5} />
       </mesh>
 

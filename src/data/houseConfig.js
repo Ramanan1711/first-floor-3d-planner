@@ -10,7 +10,7 @@ export const initialHouseConfig = {
     bed2Bath: { name: "Bathroom (Bed 2)", width: 7, depth: 5, x: 11.5, z: -19, floorColor: "#dcd7cf" },
     bed2Balcony: { name: "Balcony (Bed 2)", width: 4, depth: 5, x: 17, z: -19, floorColor: "#d6d3ce" },
     dining: { name: "Dining", width: 11, depth: 9, x: 13.5, z: 4, floorColor: "#e8dfd5" },
-    kitchen: { name: "Kitchen", width: 11, depth: 16, x: 13.5, z: 16.5, floorColor: "#3a3d40" }
+    kitchen: { name: "Kitchen", width: 11, depth: 12, x: 13.5, z: 14.5, floorColor: "#3a3d40" }
   },
   furniture: [
     { id: "master-bed", type: "bed", room: "masterBedroom", x: -4.6, z: -12.1, w: 6.5, d: 6, rotation: Math.PI / 2, hasNightstands: true, hasRug: true },
@@ -23,6 +23,6 @@ export const initialHouseConfig = {
     { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.0, z: 8.7, w: 4.0, d: 2.4, rotation: 0, hasRug: true },
 
     { id: "dining-table", type: "table", room: "dining", x: 13.5, z: 4, w: 6, d: 3.4, rotation: 0 },
-    { id: "washing-machine", type: "appliance", room: "kitchen", x: 9.5, z: 23.1, w: 2.2, d: 2.1, rotation: Math.PI }
+    { id: "washing-machine", type: "appliance", room: "kitchen", x: 9.5, z: 19.1, w: 2.2, d: 2.1, rotation: Math.PI }
   ]
 };
