@@ -285,7 +285,14 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "window", offset: 0, width: roomKey === "masterBath" ? 3.2 : 2.6, height: 2.0, sillHeight: 6.4 }
+            {
+              type: "window",
+              offset: 0,
+              width: 1.5,
+              height: 2.0,
+              sillHeight: 6.4,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -375,7 +382,14 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: -1.1, width: 5.6, height: 4.2, sillHeight: 3.8 }
+            {
+              type: "window",
+              offset: -1.1,
+              width: 4.0,
+              height: 6.0,
+              sillHeight: 2.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -406,7 +420,7 @@ function RoomBox({
             {
               type: "window",
               offset: openingOffsets.hallWindow ?? -1,
-              width: 9.5,
+              width: 6.25,
               height: 6.0,
               sillHeight: 2.0,
               showDimensions: showLabels
@@ -447,7 +461,14 @@ function RoomBox({
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: 0, width: 5.6, height: 4.2, sillHeight: 3.8 }
+            {
+              type: "window",
+              offset: 0,
+              width: 4.0,
+              height: 6.0,
+              sillHeight: 2.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -461,7 +482,14 @@ function RoomBox({
           position={[width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: 0, width: 5.5, height: 4.8, sillHeight: 3.1 }
+            {
+              type: "window",
+              offset: 0,
+              width: 4.0,
+              height: 2.0,
+              sillHeight: 4.5,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}
@@ -478,7 +506,7 @@ function RoomBox({
             {
               type: "window",
               offset: openingOffsets.diningWindow ?? 0,
-              width: 6.0,
+              width: 6.25,
               height: 6.0,
               sillHeight: 2.0,
               showDimensions: showLabels
@@ -513,7 +541,7 @@ function RoomBox({
           <Curtains
             position={[-width / 2 + 0.45, 4.4, -1]}
             rotation={[0, Math.PI / 2, 0]}
-            span={9.6}
+            span={6.25}
             height={8.4}
           />
 
@@ -538,7 +566,7 @@ function RoomBox({
           <Curtains
             position={[width / 2 - 0.45, 4.4, 0]}
             rotation={[0, -Math.PI / 2, 0]}
-            span={6.0}
+            span={6.25}
             height={8.4}
           />
 
@@ -576,7 +604,7 @@ function RoomBox({
       {isKitchen && (
         <>
           <KitchenDetails width={width} depth={depth} cabinetColor={cabinetColor} />
-          {/* Closed South Front Wall with Window matching Front Elevation */}
+          {/* Closed South Front Wall with Window */}
           <WallWithOpenings
             wallLength={width}
             wallHeight={wallHeight}
@@ -584,7 +612,14 @@ function RoomBox({
             wallColor={wallColor}
             position={[0, 0, depth / 2]}
             openings={[
-              { type: "window", offset: 1.25, width: 5.2, height: 3.8, sillHeight: 3.3 }
+              {
+                type: "window",
+                offset: 1.25,
+                width: 4.0,
+                height: 2.0,
+                sillHeight: 4.5,
+                showDimensions: showLabels
+              }
             ]}
           />
         </>
@@ -592,8 +627,8 @@ function RoomBox({
 
       {isMaster && (
         <>
-          {/* Fluted Wood West Accent Wall (wainscot height below bedroom window) */}
-          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} height={3.6} />
+          {/* Fluted Wood West Accent Wall (wainscot height below 2' bedroom window sill) */}
+          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} height={1.85} />
           {/* TV on East Shared Spine Wall */}
           <WallTV
             position={[width / 2 - 0.35, 0.15, 0]}
@@ -606,8 +641,8 @@ function RoomBox({
 
       {isBed2 && (
         <>
-          {/* Fluted Wood East Accent Wall behind Bed 2 (wainscot height below bedroom window) */}
-          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} height={3.6} />
+          {/* Fluted Wood East Accent Wall behind Bed 2 (wainscot height below 2' bedroom window sill) */}
+          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} height={1.85} />
           {/* TV on West Shared Spine Wall */}
           <WallTV
             position={[-width / 2 + 0.35, 0.15, 0]}
