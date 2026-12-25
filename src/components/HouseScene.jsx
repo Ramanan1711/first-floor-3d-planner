@@ -299,7 +299,7 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "door", offset: -width / 2 + 2.4, width: 2.6, height: 7.2 }
+            { type: "door", offset: width / 2 - 2.4, width: 2.6, height: 7.2 }
           ]}
         />
       )}
