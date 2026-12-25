@@ -1,5 +1,5 @@
 export const initialHouseConfig = {
-  wallHeight: 10,
+  wallHeight: 11.5,
   rooms: {
     hall: { name: "Hall", width: 16, depth: 21, x: 0, z: 5, floorColor: "#e8dfd5" },
     staircase: { name: "Staircase & Entry", width: 16, depth: 8, x: 0, z: 19.5, floorColor: "#c9c3bc" },

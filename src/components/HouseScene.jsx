@@ -556,7 +556,7 @@ function RoomBox({
           <WallTV position={[-2.0, 0.15, -depth / 2 + 0.25]} width={4.6} luxury />
 
           {/* Split AC on Hall West Wall */}
-          <SplitAC position={[-width / 2 + 0.55, 8.2, -7.2]} rotation={[0, Math.PI / 2, 0]} />
+          <SplitAC position={[-width / 2 + 0.55, 9.4, -7.2]} rotation={[0, Math.PI / 2, 0]} />
         </>
       )}
 
@@ -635,7 +635,7 @@ function RoomBox({
             rotation={[0, -Math.PI / 2, 0]}
             width={3.6}
           />
-          <SplitAC position={[width / 2 - 0.55, 8.2, -3.2]} rotation={[0, -Math.PI / 2, 0]} />
+          <SplitAC position={[width / 2 - 0.55, 9.4, -3.2]} rotation={[0, -Math.PI / 2, 0]} />
         </>
       )}
 
@@ -649,7 +649,7 @@ function RoomBox({
             rotation={[0, Math.PI / 2, 0]}
             width={3.4}
           />
-          <SplitAC position={[-width / 2 + 0.55, 8.2, -4.0]} rotation={[0, Math.PI / 2, 0]} />
+          <SplitAC position={[-width / 2 + 0.55, 9.4, -4.0]} rotation={[0, Math.PI / 2, 0]} />
         </>
       )}
 
