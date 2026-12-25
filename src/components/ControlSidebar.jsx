@@ -36,6 +36,8 @@ const OPENING_META = {
 export default function ControlSidebar({
   config,
   setConfig,
+  isMobile = false,
+  onCloseMobile,
   showLabels,
   setShowLabels,
   showFrontElevation,
@@ -195,17 +197,34 @@ export default function ControlSidebar({
   return (
     <aside
       style={{
-        width: "320px",
-        minWidth: "320px",
+        width: isMobile ? "86vw" : "320px",
+        maxWidth: "320px",
+        minWidth: isMobile ? "auto" : "320px",
         flexShrink: 0,
-        height: "100%",
+        height: isMobile ? "calc(100vh - 52px)" : "100%",
+        position: isMobile ? "fixed" : "relative",
+        top: isMobile ? "52px" : "auto",
+        left: isMobile ? 0 : "auto",
+        zIndex: isMobile ? 30 : "auto",
         padding: "14px",
         background: "#0d1117",
         color: "#fff",
         borderRight: "1px solid #30363d",
-        overflowY: "auto"
+        overflowY: "auto",
+        boxShadow: isMobile ? "8px 0 24px rgba(0,0,0,0.6)" : "none"
       }}
     >
+      {isMobile && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+          <span style={{ fontWeight: "bold", fontSize: "13px", color: "#93c5fd" }}>Edit Controls</span>
+          <button
+            onClick={onCloseMobile}
+            style={{ padding: "4px 10px", background: "#21262d", color: "#fff", border: "1px solid #30363d", borderRadius: "4px", cursor: "pointer", fontSize: "12px" }}
+          >
+            ✕ Close
+          </button>
+        </div>
+      )}
       {/* Save, History & File I/O */}
       <div style={{ marginBottom: "12px", padding: "10px", background: "#161b22", borderRadius: "6px", border: "1px solid #30363d" }}>
         <div style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>

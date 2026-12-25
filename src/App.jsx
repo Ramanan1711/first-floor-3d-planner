@@ -86,8 +86,23 @@ export default function App() {
   const [redoStack, setRedoStack] = useState([]);
   const [focusedRoom, setFocusedRoom] = useState("all");
   const [autoRotate, setAutoRotate] = useState(false);
-  const [showMiniMap, setShowMiniMap] = useState(true);
+  const [isMobile, setIsMobile] = useState(() => (typeof window !== "undefined" ? window.innerWidth <= 768 : false));
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [showMiniMap, setShowMiniMap] = useState(() => (typeof window !== "undefined" ? window.innerWidth > 768 : true));
+  const [zoomCommand, setZoomCommand] = useState(null);
   const [showLayersMenu, setShowLayersMenu] = useState(false);
+
+  React.useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const triggerZoom = useCallback((type) => {
+    setWalkMode(false);
+    if (type === "reset") setFocusedRoom("all");
+    setZoomCommand({ type, seq: Date.now() });
+  }, []);
   const [cameraPose, setCameraPose] = useState({ x: 6, z: 42, yaw: 0 });
   const [selectedFurnitureId, setSelectedFurnitureId] = useState(null);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -367,7 +382,10 @@ export default function App() {
               View
             </button>
             <button
-              onClick={() => setMode("edit")}
+              onClick={() => {
+                setMode("edit");
+                if (isMobile) setMobileSidebarOpen(true);
+              }}
               style={{
                 padding: "4px 10px",
                 background: !isViewMode ? "#1f6feb" : "transparent",
@@ -475,10 +493,12 @@ export default function App() {
 
       {/* === MAIN WORKSPACE: SIDEBAR + 3D CANVAS === */}
       <div style={{ flex: 1, display: "flex", minHeight: 0, position: "relative", overflow: "hidden" }}>
-        {!isViewMode && (
+        {!isViewMode && (!isMobile || mobileSidebarOpen) && (
           <ControlSidebar
             config={config}
             setConfig={updateConfig}
+            isMobile={isMobile}
+            onCloseMobile={() => setMobileSidebarOpen(false)}
             showLabels={showLabels}
             setShowLabels={setShowLabels}
             showFrontElevation={showFrontElevation}
@@ -543,6 +563,7 @@ export default function App() {
             roomLights={roomLights}
             onToggleLight={handleToggleLight}
             focusedRoom={focusedRoom}
+            zoomCommand={zoomCommand}
             autoRotate={autoRotate}
             onCameraMove={setCameraPose}
             selectedFurnitureId={isViewMode ? null : selectedFurnitureId}
@@ -657,6 +678,69 @@ export default function App() {
             </div>
           )}
 
+          {/* Floating Zoom In / Zoom Out / Reset + Mobile Edit Drawer Toggle */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: "14px",
+              left: "14px",
+              zIndex: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: "6px"
+            }}
+          >
+            {!isViewMode && isMobile && !mobileSidebarOpen && (
+              <button
+                onClick={() => setMobileSidebarOpen(true)}
+                style={{
+                  padding: "9px 12px",
+                  background: "#1f6feb",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "8px",
+                  fontWeight: "bold",
+                  fontSize: "12px",
+                  cursor: "pointer"
+                }}
+              >
+                ☰ Edit Tools
+              </button>
+            )}
+            <div
+              style={{
+                display: "flex",
+                background: "rgba(13, 17, 23, 0.88)",
+                backdropFilter: "blur(8px)",
+                border: "1px solid #30363d",
+                borderRadius: "8px",
+                overflow: "hidden"
+              }}
+            >
+              <button
+                onClick={() => triggerZoom("in")}
+                title="Zoom In"
+                style={{ padding: "8px 12px", background: "transparent", color: "#fff", border: "none", borderRight: "1px solid #30363d", cursor: "pointer", fontSize: "15px", fontWeight: "bold" }}
+              >
+                +
+              </button>
+              <button
+                onClick={() => triggerZoom("out")}
+                title="Zoom Out"
+                style={{ padding: "8px 12px", background: "transparent", color: "#fff", border: "none", borderRight: "1px solid #30363d", cursor: "pointer", fontSize: "15px", fontWeight: "bold" }}
+              >
+                −
+              </button>
+              <button
+                onClick={() => triggerZoom("reset")}
+                title="Reset Camera"
+                style={{ padding: "8px 11px", background: "transparent", color: "#93c5fd", border: "none", cursor: "pointer", fontSize: "13px" }}
+              >
+                ⟲
+              </button>
+            </div>
+          </div>
+
           <MiniMap
             rooms={config.rooms}
             focusedRoom={focusedRoom}
@@ -667,6 +751,7 @@ export default function App() {
             cameraPose={cameraPose}
             visible={showMiniMap}
             onToggleVisible={() => setShowMiniMap((prev) => !prev)}
+            isMobile={isMobile}
           />
         </main>
       </div>

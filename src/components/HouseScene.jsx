@@ -894,7 +894,7 @@ function WalkThroughControls({ onCameraMove }) {
   return null;
 }
 
-function CameraRig({ config, focusedRoom, autoRotate, onCameraMove }) {
+function CameraRig({ config, focusedRoom, focusPoint, zoomCommand, autoRotate, onCameraMove }) {
   const { camera } = useThree();
   const controlsRef = useRef(null);
   const desiredPos = useRef(FULL_HOUSE_CAMERA.position.clone());
@@ -919,23 +919,60 @@ function CameraRig({ config, focusedRoom, autoRotate, onCameraMove }) {
     isTransitioning.current = true;
   }, [focusedRoom, config.rooms]);
 
+  // Smooth zoom to any particular double-clicked / double-tapped spot
+  useEffect(() => {
+    if (!focusPoint) return;
+    const controls = controlsRef.current;
+    const targetVec = new THREE.Vector3(focusPoint.x, focusPoint.y, focusPoint.z);
+    const currentOffset = camera.position.clone().sub(controls ? controls.target : targetVec);
+    const clampedLen = THREE.MathUtils.clamp(currentOffset.length() * 0.55, 5, 16);
+    if (currentOffset.lengthSq() < 0.01) {
+      currentOffset.set(4, 6, 6);
+    }
+    currentOffset.setLength(clampedLen);
+    desiredTarget.current.copy(targetVec);
+    desiredPos.current.copy(targetVec).add(currentOffset);
+    isTransitioning.current = true;
+  }, [focusPoint, camera]);
+
+  // One-tap Zoom In / Zoom Out / Reset controls (mobile & desktop friendly)
+  useEffect(() => {
+    if (!zoomCommand) return;
+    const controls = controlsRef.current;
+    if (zoomCommand.type === "reset") {
+      desiredPos.current.copy(FULL_HOUSE_CAMERA.position);
+      desiredTarget.current.copy(FULL_HOUSE_CAMERA.target);
+      isTransitioning.current = true;
+      return;
+    }
+    const target = controls ? controls.target.clone() : FULL_HOUSE_CAMERA.target.clone();
+    const offset = camera.position.clone().sub(target);
+    const factor = zoomCommand.type === "in" ? 0.68 : 1.45;
+    const nextDist = THREE.MathUtils.clamp(offset.length() * factor, 1.8, 90);
+    offset.setLength(nextDist);
+    desiredTarget.current.copy(target);
+    desiredPos.current.copy(target).add(offset);
+    isTransitioning.current = true;
+  }, [zoomCommand, camera]);
+
   useFrame((state, delta) => {
     const controls = controlsRef.current;
-    if (controls && isTransitioning.current) {
-      const alpha = 1 - Math.exp(-6 * delta);
-      camera.position.lerp(desiredPos.current, alpha);
-      controls.target.lerp(desiredTarget.current, alpha);
-      controls.update();
+    if (controls) {
+      if (isTransitioning.current) {
+        const alpha = 1 - Math.exp(-7 * delta);
+        camera.position.lerp(desiredPos.current, alpha);
+        controls.target.lerp(desiredTarget.current, alpha);
 
-      if (
-        camera.position.distanceTo(desiredPos.current) < 0.08 &&
-        controls.target.distanceTo(desiredTarget.current) < 0.08
-      ) {
-        camera.position.copy(desiredPos.current);
-        controls.target.copy(desiredTarget.current);
-        controls.update();
-        isTransitioning.current = false;
+        if (
+          camera.position.distanceTo(desiredPos.current) < 0.06 &&
+          controls.target.distanceTo(desiredTarget.current) < 0.06
+        ) {
+          camera.position.copy(desiredPos.current);
+          controls.target.copy(desiredTarget.current);
+          isTransitioning.current = false;
+        }
       }
+      controls.update();
     }
 
     if (onCameraMove && controls && state.clock.elapsedTime - lastReport.current > 0.12) {
@@ -951,9 +988,17 @@ function CameraRig({ config, focusedRoom, autoRotate, onCameraMove }) {
     <OrbitControls
       ref={controlsRef}
       makeDefault
+      enableDamping
+      dampingFactor={0.07}
+      rotateSpeed={0.75}
+      zoomSpeed={0.95}
+      panSpeed={0.85}
+      zoomToCursor
+      touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
       autoRotate={autoRotate}
       autoRotateSpeed={1.6}
-      minDistance={0.5}
+      minDistance={1.5}
+      maxDistance={95}
       maxPolarAngle={Math.PI * 0.85}
       onStart={() => {
         isTransitioning.current = false;
@@ -984,6 +1029,7 @@ export default function HouseScene({
   roomLights = {},
   onToggleLight,
   focusedRoom = "all",
+  zoomCommand = null,
   autoRotate = false,
   onCameraMove,
   selectedFurnitureId,
@@ -1000,6 +1046,7 @@ export default function HouseScene({
   const sunColor = isNight ? "#64748b" : isGoldenHour ? "#ffcf87" : "#ffffff";
   const [draggingId, setDraggingId] = useState(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, z: 0 });
+  const [focusPoint, setFocusPoint] = useState(null);
 
   const stopDragging = useCallback(() => {
     setDraggingId(null);
@@ -1061,9 +1108,10 @@ export default function HouseScene({
   return (
     <Canvas
       shadows
-      gl={{ preserveDrawingBuffer: true }}
+      dpr={[1, 1.75]}
+      gl={{ preserveDrawingBuffer: true, antialias: true }}
       camera={{ position: [6, 46, 42], fov: 44 }}
-      style={{ background: isNight ? "#070b12" : "#171e28" }}
+      style={{ background: isNight ? "#070b12" : "#171e28", touchAction: "none" }}
       onPointerMissed={() => {
         if (!draggingId) onSelectFurniture(null);
       }}
@@ -1074,12 +1122,19 @@ export default function HouseScene({
         intensity={isNight ? 0.25 : 1.35}
         color={sunColor}
         castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
       />
       <Environment preset={isNight ? "night" : "apartment"} />
 
-      <group position={[HOUSE_OFFSET_X, 0, 0]}>
+      <group
+        position={[HOUSE_OFFSET_X, 0, 0]}
+        onDoubleClick={(e) => {
+          if (walkMode || measureMode) return;
+          e.stopPropagation();
+          setFocusPoint({ x: e.point.x, y: e.point.y, z: e.point.z, seq: Date.now() });
+        }}
+      >
         {activeFloor === "ground" && <GroundFloorInterior showLabels={showLabels} />}
 
         {/* First Floor Plan elevated to y = 10 above Ground Floor */}
@@ -1216,6 +1271,8 @@ export default function HouseScene({
         <CameraRig
           config={config}
           focusedRoom={focusedRoom}
+          focusPoint={focusPoint}
+          zoomCommand={zoomCommand}
           autoRotate={autoRotate && !draggingId}
           onCameraMove={onCameraMove}
         />

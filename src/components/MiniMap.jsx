@@ -8,7 +8,8 @@ export default function MiniMap({
   onSelectRoom,
   cameraPose,
   visible,
-  onToggleVisible
+  onToggleVisible,
+  isMobile = false
 }) {
   if (!visible) {
     return (
@@ -16,8 +17,8 @@ export default function MiniMap({
         onClick={onToggleVisible}
         style={{
           position: "absolute",
-          bottom: "16px",
-          right: "16px",
+          bottom: "14px",
+          right: "14px",
           zIndex: 10,
           padding: "8px 12px",
           background: "rgba(13, 17, 23, 0.88)",
@@ -25,10 +26,10 @@ export default function MiniMap({
           border: "1px solid #30363d",
           borderRadius: "8px",
           cursor: "pointer",
-          fontSize: "13px"
+          fontSize: "12px"
         }}
       >
-        Show Mini-Map
+        Mini-Map
       </button>
     );
   }
@@ -38,8 +39,8 @@ export default function MiniMap({
   const minZ = -24;
   const spanX = 31;
   const spanZ = 51;
-  const svgW = 190;
-  const svgH = 270;
+  const svgW = isMobile ? 128 : 190;
+  const svgH = isMobile ? 184 : 270;
 
   const toSvgX = (x) => ((x - minX) / spanX) * svgW;
   const toSvgY = (z) => ((z - minZ) / spanZ) * svgH;
