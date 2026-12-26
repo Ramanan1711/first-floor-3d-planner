@@ -25,15 +25,52 @@ export function printContractorBlueprint(config) {
   const sy = (z) => ((z - minZ) / spanZ) * svgH;
 
   const roomRects = rooms
-    .map(([, r]) => {
+    .map(([key, r]) => {
       const rx = sx(r.x - r.width / 2);
       const ry = sy(r.z - r.depth / 2);
       const rw = (r.width / spanX) * svgW;
       const rh = (r.depth / spanZ) * svgH;
       const fontSize = rw < 95 ? 8.5 : 10.5;
       const subSize = rw < 95 ? 7.5 : 9.5;
+
+      // Draw walls individually so open-plan Dining<->Hall and Master Balcony archway match the 3D model
+      const wallLines = [];
+      // North wall
+      if (key === "masterBedroom") {
+        // Leave 4.8' open archway on the right side into Balcony (Master)
+        const archLeft = sx(2.6);
+        const archRight = sx(7.4);
+        wallLines.push(`<line x1="${rx}" y1="${ry}" x2="${archLeft}" y2="${ry}" stroke="#0f172a" stroke-width="2" />`);
+        wallLines.push(`<line x1="${archLeft}" y1="${ry}" x2="${archRight}" y2="${ry}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />`);
+        wallLines.push(`<line x1="${archRight}" y1="${ry}" x2="${rx + rw}" y2="${ry}" stroke="#0f172a" stroke-width="2" />`);
+      } else {
+        wallLines.push(`<line x1="${rx}" y1="${ry}" x2="${rx + rw}" y2="${ry}" stroke="#0f172a" stroke-width="2" />`);
+      }
+
+      // South wall (skip solid wall on Balcony Master where archway opens into Master Bedroom)
+      if (key !== "masterBalcony") {
+        wallLines.push(`<line x1="${rx}" y1="${ry + rh}" x2="${rx + rw}" y2="${ry + rh}" stroke="#0f172a" stroke-width="2" />`);
+      }
+
+      // West wall (open-plan between Hall & Dining)
+      if (key === "dining") {
+        wallLines.push(`<line x1="${rx}" y1="${ry}" x2="${rx}" y2="${ry + rh}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />`);
+      } else {
+        wallLines.push(`<line x1="${rx}" y1="${ry}" x2="${rx}" y2="${ry + rh}" stroke="#0f172a" stroke-width="2" />`);
+      }
+
+      // East wall (open-plan on Hall along Dining, solid along Kitchen)
+      if (key === "hall") {
+        const diningSouthY = sy(config.rooms.dining ? config.rooms.dining.z + config.rooms.dining.depth / 2 : 8.5);
+        wallLines.push(`<line x1="${rx + rw}" y1="${ry}" x2="${rx + rw}" y2="${diningSouthY}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3" />`);
+        wallLines.push(`<line x1="${rx + rw}" y1="${diningSouthY}" x2="${rx + rw}" y2="${ry + rh}" stroke="#0f172a" stroke-width="2" />`);
+      } else {
+        wallLines.push(`<line x1="${rx + rw}" y1="${ry}" x2="${rx + rw}" y2="${ry + rh}" stroke="#0f172a" stroke-width="2" />`);
+      }
+
       return `
-        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="none" />
+        ${wallLines.join("")}
         <text x="${rx + rw / 2}" y="${ry + rh / 2 - 5}" text-anchor="middle" font-size="${fontSize}" font-weight="bold" fill="#0f172a">${r.name}</text>
         <text x="${rx + rw / 2}" y="${ry + rh / 2 + 9}" text-anchor="middle" font-size="${subSize}" fill="#475569">${r.width}' x ${r.depth}' (${r.width * r.depth} sq.ft)</text>
       `;
