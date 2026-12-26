@@ -290,7 +290,7 @@ function RoomBox({
               offset: 0,
               width: 1.5,
               height: 2.0,
-              sillHeight: 6.4,
+              sillHeight: 5.0,
               showDimensions: showLabels
             }
           ]}
@@ -387,7 +387,7 @@ function RoomBox({
               offset: -1.1,
               width: 4.0,
               height: 6.0,
-              sillHeight: 2.0,
+              sillHeight: 1.0,
               showDimensions: showLabels
             }
           ]}
@@ -408,7 +408,7 @@ function RoomBox({
               offset: openingOffsets.staircaseWindow ?? 0,
               width: 4.0,
               height: 6.0,
-              sillHeight: 2.0,
+              sillHeight: 1.0,
               showDimensions: showLabels
             }
           ]}
@@ -429,7 +429,7 @@ function RoomBox({
               offset: openingOffsets.hallWindow ?? -1,
               width: 6.25,
               height: 6.0,
-              sillHeight: 2.0,
+              sillHeight: 1.0,
               showDimensions: showLabels
             }
           ]}
@@ -473,7 +473,7 @@ function RoomBox({
               offset: 0,
               width: 4.0,
               height: 6.0,
-              sillHeight: 2.0,
+              sillHeight: 1.0,
               showDimensions: showLabels
             }
           ]}
@@ -494,7 +494,7 @@ function RoomBox({
               offset: 0,
               width: 4.0,
               height: 2.0,
-              sillHeight: 4.5,
+              sillHeight: 5.0,
               showDimensions: showLabels
             }
           ]}
@@ -515,7 +515,7 @@ function RoomBox({
               offset: openingOffsets.diningWindow ?? 0,
               width: 6.25,
               height: 6.0,
-              sillHeight: 2.0,
+              sillHeight: 1.0,
               showDimensions: showLabels
             }
           ]}
@@ -627,7 +627,7 @@ function RoomBox({
                 offset: 1.25,
                 width: 4.0,
                 height: 2.0,
-                sillHeight: 4.5,
+                sillHeight: 5.0,
                 showDimensions: showLabels
               }
             ]}
@@ -637,8 +637,8 @@ function RoomBox({
 
       {isMaster && (
         <>
-          {/* Fluted Wood West Accent Wall (wainscot height below 2' bedroom window sill) */}
-          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} height={1.85} />
+          {/* Fluted Wood West Accent Wall (wainscot height below 1' bedroom window sill) */}
+          <FlutedWall position={[-width / 2 + 0.3, 0.15, 0]} width={depth - 0.8} height={0.9} />
           {/* TV on East Shared Spine Wall */}
           <WallTV
             position={[width / 2 - 0.35, 0.15, 0]}
@@ -652,8 +652,8 @@ function RoomBox({
 
       {isBed2 && (
         <>
-          {/* Fluted Wood East Accent Wall behind Bed 2 (wainscot height below 2' bedroom window sill) */}
-          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} height={1.85} />
+          {/* Fluted Wood East Accent Wall behind Bed 2 (wainscot height below 1' bedroom window sill) */}
+          <FlutedWall position={[width / 2 - 0.3, 0.15, 0]} width={depth - 0.8} height={0.9} />
           {/* TV on West Shared Spine Wall */}
           <WallTV
             position={[-width / 2 + 0.35, 0.15, 0]}

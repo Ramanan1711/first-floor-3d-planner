@@ -1,13 +1,13 @@
 export const WINDOW_SCHEDULE = [
-  { id: "W1", roomKey: "hall", room: "Hall", wall: "West", width: 6.25, height: 6.0, sill: 2.0, side: "west", offsetKey: "hallWindow", defaultOffset: -1 },
-  { id: "W2", roomKey: "dining", room: "Dining", wall: "East", width: 6.25, height: 6.0, sill: 2.0, side: "east", offsetKey: "diningWindow", defaultOffset: 0 },
-  { id: "W3", roomKey: "staircase", room: "Staircase", wall: "West", width: 4.0, height: 6.0, sill: 2.0, side: "west", offsetKey: "staircaseWindow", defaultOffset: 0 },
-  { id: "W4", roomKey: "kitchen", room: "Kitchen (Front)", wall: "South", width: 4.0, height: 2.0, sill: 4.5, side: "south", defaultOffset: 1.25 },
-  { id: "W5", roomKey: "kitchen", room: "Kitchen (Side)", wall: "East", width: 4.0, height: 2.0, sill: 4.5, side: "east", defaultOffset: 0 },
-  { id: "W6", roomKey: "masterBedroom", room: "Master Bedroom", wall: "West", width: 4.0, height: 6.0, sill: 2.0, side: "west", defaultOffset: -1.1 },
-  { id: "W7", roomKey: "bedroom2", room: "Bedroom 2", wall: "East", width: 4.0, height: 6.0, sill: 2.0, side: "east", defaultOffset: 0 },
-  { id: "V1", roomKey: "masterBath", room: "Bathroom (Master)", wall: "North", width: 1.5, height: 2.0, sill: 6.4, side: "north", defaultOffset: 0 },
-  { id: "V2", roomKey: "bed2Bath", room: "Bathroom (Bed 2)", wall: "North", width: 1.5, height: 2.0, sill: 6.4, side: "north", defaultOffset: 0 }
+  { id: "W1", roomKey: "hall", room: "Hall", wall: "West", width: 6.25, height: 6.0, sill: 1.0, side: "west", offsetKey: "hallWindow", defaultOffset: -1 },
+  { id: "W2", roomKey: "dining", room: "Dining", wall: "East", width: 6.25, height: 6.0, sill: 1.0, side: "east", offsetKey: "diningWindow", defaultOffset: 0 },
+  { id: "W3", roomKey: "staircase", room: "Staircase", wall: "West", width: 4.0, height: 6.0, sill: 1.0, side: "west", offsetKey: "staircaseWindow", defaultOffset: 0 },
+  { id: "W4", roomKey: "kitchen", room: "Kitchen (Front)", wall: "South", width: 4.0, height: 2.0, sill: 5.0, side: "south", defaultOffset: 1.25 },
+  { id: "W5", roomKey: "kitchen", room: "Kitchen (Side)", wall: "East", width: 4.0, height: 2.0, sill: 5.0, side: "east", defaultOffset: 0 },
+  { id: "W6", roomKey: "masterBedroom", room: "Master Bedroom", wall: "West", width: 4.0, height: 6.0, sill: 1.0, side: "west", defaultOffset: -1.1 },
+  { id: "W7", roomKey: "bedroom2", room: "Bedroom 2", wall: "East", width: 4.0, height: 6.0, sill: 1.0, side: "east", defaultOffset: 0 },
+  { id: "V1", roomKey: "masterBath", room: "Bathroom (Master)", wall: "North", width: 1.5, height: 2.0, sill: 5.0, side: "north", defaultOffset: 0 },
+  { id: "V2", roomKey: "bed2Bath", room: "Bathroom (Bed 2)", wall: "North", width: 1.5, height: 2.0, sill: 5.0, side: "north", defaultOffset: 0 }
 ];
 
 export function printContractorBlueprint(config) {
