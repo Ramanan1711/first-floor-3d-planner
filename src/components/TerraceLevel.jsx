@@ -2,7 +2,7 @@ import React from "react";
 import { PottedPlant } from "./ArchitecturalDetails";
 
 export default function TerraceLevel() {
-  const y = 21.55;
+  const y = 21.3;
   const parapetH = 3.2;
 
   return (
