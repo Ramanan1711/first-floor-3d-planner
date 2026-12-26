@@ -403,7 +403,14 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "window", offset: openingOffsets.staircaseWindow ?? 0, width: 3.8, height: 4.8, sillHeight: 3.4 }
+            {
+              type: "window",
+              offset: openingOffsets.staircaseWindow ?? 0,
+              width: 4.0,
+              height: 6.0,
+              sillHeight: 2.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}

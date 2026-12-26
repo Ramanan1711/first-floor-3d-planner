@@ -1,7 +1,7 @@
 export const WINDOW_SCHEDULE = [
   { id: "W1", roomKey: "hall", room: "Hall", wall: "West", width: 6.25, height: 6.0, sill: 2.0, side: "west", offsetKey: "hallWindow", defaultOffset: -1 },
   { id: "W2", roomKey: "dining", room: "Dining", wall: "East", width: 6.25, height: 6.0, sill: 2.0, side: "east", offsetKey: "diningWindow", defaultOffset: 0 },
-  { id: "W3", roomKey: "staircase", room: "Staircase", wall: "West", width: 3.8, height: 4.8, sill: 3.4, side: "west", offsetKey: "staircaseWindow", defaultOffset: 0 },
+  { id: "W3", roomKey: "staircase", room: "Staircase", wall: "West", width: 4.0, height: 6.0, sill: 2.0, side: "west", offsetKey: "staircaseWindow", defaultOffset: 0 },
   { id: "W4", roomKey: "kitchen", room: "Kitchen (Front)", wall: "South", width: 4.0, height: 2.0, sill: 4.5, side: "south", defaultOffset: 1.25 },
   { id: "W5", roomKey: "kitchen", room: "Kitchen (Side)", wall: "East", width: 4.0, height: 2.0, sill: 4.5, side: "east", defaultOffset: 0 },
   { id: "W6", roomKey: "masterBedroom", room: "Master Bedroom", wall: "West", width: 4.0, height: 6.0, sill: 2.0, side: "west", defaultOffset: -1.1 },
