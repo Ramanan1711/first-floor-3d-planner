@@ -15,14 +15,35 @@ export function printContractorBlueprint(config) {
   const totalArea = rooms.reduce((sum, [, r]) => sum + r.width * r.depth, 0);
   const tileSqFt = Math.ceil(totalArea * 1.1);
 
-  const minX = -10;
+  const minX = -12;
   const minZ = -24;
-  const spanX = 31;
+  const spanX = 35;
   const spanZ = 51;
   const svgW = 540;
   const svgH = 740;
   const sx = (x) => ((x - minX) / spanX) * svgW;
   const sy = (z) => ((z - minZ) / spanZ) * svgH;
+  const fmtFt = (v) => `${Number((Math.round(v * 100) / 100).toFixed(2))}'`;
+
+  const getWindowPlacement = (w) => {
+    const r = config.rooms[w.roomKey];
+    if (!r) return null;
+    const off = (w.offsetKey && config.openingOffsets?.[w.offsetKey]) ?? w.defaultOffset;
+    const isVert = w.side === "west" || w.side === "east";
+    const wallLen = isVert ? r.depth : r.width;
+    const startDist = wallLen / 2 + off - w.width / 2;
+    const endDist = wallLen / 2 - off - w.width / 2;
+    return {
+      r,
+      off,
+      isVert,
+      wallLen,
+      startDist,
+      endDist,
+      startLabel: isVert ? "N" : "W",
+      endLabel: isVert ? "S" : "E"
+    };
+  };
 
   const roomRects = rooms
     .map(([key, r]) => {
@@ -88,26 +109,53 @@ export function printContractorBlueprint(config) {
     .join("");
 
   const windowMarks = WINDOW_SCHEDULE.map((w) => {
-    const r = config.rooms[w.roomKey];
-    if (!r) return "";
-    const off = (w.offsetKey && config.openingOffsets?.[w.offsetKey]) ?? w.defaultOffset;
-    if (w.side === "west" || w.side === "east") {
+    const p = getWindowPlacement(w);
+    if (!p) return "";
+    const { r, off, isVert, startDist, endDist } = p;
+    if (isVert) {
       const wx = sx(w.side === "west" ? r.x - r.width / 2 : r.x + r.width / 2);
+      const wyStart = sy(r.z - r.depth / 2);
+      const wyEnd = sy(r.z + r.depth / 2);
       const wy1 = sy(r.z + off - w.width / 2);
       const wy2 = sy(r.z + off + w.width / 2);
-      const lx = w.side === "west" ? wx - 16 : wx + 16;
+      const isWest = w.side === "west";
+      const lx = isWest ? wx - 10 : wx + 10;
+      const dimX = isWest ? wx - 22 : wx + 22;
+      const textX = isWest ? dimX - 3 : dimX + 3;
+      const anchor = isWest ? "end" : "start";
+      const ticks = [wyStart, wy1, wy2, wyEnd]
+        .map((y) => `<line x1="${dimX - 3}" y1="${y}" x2="${dimX + 3}" y2="${y}" stroke="#0369a1" stroke-width="0.9" />`)
+        .join("");
       return `
         <line x1="${wx}" y1="${wy1}" x2="${wx}" y2="${wy2}" stroke="#0284c7" stroke-width="5" />
-        <text x="${lx}" y="${(wy1 + wy2) / 2}" text-anchor="middle" dominant-baseline="middle" font-size="8" font-weight="bold" fill="#0369a1">${w.id}</text>
+        <text x="${lx}" y="${(wy1 + wy2) / 2}" text-anchor="middle" dominant-baseline="middle" font-size="7.5" font-weight="bold" fill="#0369a1">${w.id}</text>
+        <line x1="${dimX}" y1="${wyStart}" x2="${dimX}" y2="${wyEnd}" stroke="#0369a1" stroke-width="0.8" />
+        ${ticks}
+        <text x="${textX}" y="${(wyStart + wy1) / 2}" text-anchor="${anchor}" dominant-baseline="middle" font-size="6.8" fill="#0369a1">${fmtFt(startDist)}</text>
+        <text x="${textX}" y="${(wy1 + wy2) / 2}" text-anchor="${anchor}" dominant-baseline="middle" font-size="6.8" font-weight="bold" fill="#0284c7">${fmtFt(w.width)}</text>
+        <text x="${textX}" y="${(wy2 + wyEnd) / 2}" text-anchor="${anchor}" dominant-baseline="middle" font-size="6.8" fill="#0369a1">${fmtFt(endDist)}</text>
       `;
     }
     const wy = sy(w.side === "north" ? r.z - r.depth / 2 : r.z + r.depth / 2);
+    const wxStart = sx(r.x - r.width / 2);
+    const wxEnd = sx(r.x + r.width / 2);
     const wx1 = sx(r.x + off - w.width / 2);
     const wx2 = sx(r.x + off + w.width / 2);
-    const ly = w.side === "north" ? wy - 8 : wy + 11;
+    const isNorth = w.side === "north";
+    const ly = isNorth ? wy - 7 : wy + 10;
+    const dimY = isNorth ? wy - 19 : wy + 21;
+    const textY = isNorth ? dimY - 4 : dimY + 8;
+    const ticks = [wxStart, wx1, wx2, wxEnd]
+      .map((x) => `<line x1="${x}" y1="${dimY - 3}" x2="${x}" y2="${dimY + 3}" stroke="#0369a1" stroke-width="0.9" />`)
+      .join("");
     return `
       <line x1="${wx1}" y1="${wy}" x2="${wx2}" y2="${wy}" stroke="#0284c7" stroke-width="5" />
-      <text x="${(wx1 + wx2) / 2}" y="${ly}" text-anchor="middle" font-size="8" font-weight="bold" fill="#0369a1">${w.id}</text>
+      <text x="${(wx1 + wx2) / 2}" y="${ly}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#0369a1">${w.id}</text>
+      <line x1="${wxStart}" y1="${dimY}" x2="${wxEnd}" y2="${dimY}" stroke="#0369a1" stroke-width="0.8" />
+      ${ticks}
+      <text x="${(wxStart + wx1) / 2}" y="${textY}" text-anchor="middle" font-size="6.8" fill="#0369a1">${fmtFt(startDist)}</text>
+      <text x="${(wx1 + wx2) / 2}" y="${textY}" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#0284c7">${fmtFt(w.width)}</text>
+      <text x="${(wx2 + wxEnd) / 2}" y="${textY}" text-anchor="middle" font-size="6.8" fill="#0369a1">${fmtFt(endDist)}</text>
     `;
   }).join("");
 
@@ -227,10 +275,13 @@ export function printContractorBlueprint(config) {
     )
     .join("");
 
-  const windowRows = WINDOW_SCHEDULE.map(
-    (w) =>
-      `<tr><td><strong>${w.id}</strong></td><td>${w.room} (${w.wall})</td><td>${w.width}' × ${w.height}'</td><td>${w.sill}' → ${(w.sill + w.height).toFixed(1)}'</td></tr>`
-  ).join("");
+  const windowRows = WINDOW_SCHEDULE.map((w) => {
+    const p = getWindowPlacement(w);
+    const placement = p
+      ? `${p.startLabel} ${fmtFt(p.startDist)} | ${fmtFt(w.width)} | ${fmtFt(p.endDist)} ${p.endLabel}`
+      : "—";
+    return `<tr><td><strong>${w.id}</strong></td><td>${w.room} (${w.wall})</td><td>${w.width}' × ${w.height}'</td><td>${w.sill}' → ${(w.sill + w.height).toFixed(1)}'</td><td>${placement}</td></tr>`;
+  }).join("");
 
   const html = `
     <!doctype html>
@@ -245,7 +296,7 @@ export function printContractorBlueprint(config) {
           p { margin: 0 0 10px; color: #475569; font-size: 12px; }
           .wrap {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 310px;
+            grid-template-columns: minmax(0, 1fr) 340px;
             gap: 14px;
             align-items: start;
           }
@@ -296,7 +347,7 @@ export function printContractorBlueprint(config) {
               <tbody>${rows}</tbody>
             </table>
             <table>
-              <thead><tr><th>ID</th><th>Window</th><th>W × H</th><th>Sill → Top</th></tr></thead>
+              <thead><tr><th>ID</th><th>Window</th><th>W × H</th><th>Sill → Top</th><th>Placement (End | W | End)</th></tr></thead>
               <tbody>${windowRows}</tbody>
             </table>
           </div>
