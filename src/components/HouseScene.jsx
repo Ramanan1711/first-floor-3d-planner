@@ -272,7 +272,14 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "window", offset: 0, width: Math.max(2.4, width - 0.9), height: 5.0, sillHeight: 3.2 }
+            {
+              type: "window",
+              offset: 0,
+              width: 4.0,
+              height: 6.0,
+              sillHeight: 1.0,
+              showDimensions: showLabels
+            }
           ]}
         />
       )}

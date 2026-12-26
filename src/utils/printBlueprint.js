@@ -6,6 +6,7 @@ export const WINDOW_SCHEDULE = [
   { id: "W5", roomKey: "kitchen", room: "Kitchen (Side)", wall: "East", width: 4.0, height: 2.0, sill: 5.0, side: "east", defaultOffset: 0 },
   { id: "W6", roomKey: "masterBedroom", room: "Master Bedroom", wall: "West", width: 4.0, height: 6.0, sill: 1.0, side: "west", defaultOffset: -1.1 },
   { id: "W7", roomKey: "bedroom2", room: "Bedroom 2", wall: "East", width: 4.0, height: 6.0, sill: 1.0, side: "east", defaultOffset: 0 },
+  { id: "W8", roomKey: "masterBalcony", room: "Balcony (Master)", wall: "North", width: 4.0, height: 6.0, sill: 1.0, side: "north", defaultOffset: 0 },
   { id: "V1", roomKey: "masterBath", room: "Bathroom (Master)", wall: "North", width: 1.5, height: 2.0, sill: 5.0, side: "north", defaultOffset: 0 },
   { id: "V2", roomKey: "bed2Bath", room: "Bathroom (Bed 2)", wall: "North", width: 1.5, height: 2.0, sill: 5.0, side: "north", defaultOffset: 0 }
 ];
