@@ -111,6 +111,115 @@ export function printContractorBlueprint(config) {
     `;
   }).join("");
 
+  const doorMarks = (() => {
+    const rStair = config.rooms.staircase;
+    const rHall = config.rooms.hall;
+    const rMaster = config.rooms.masterBedroom;
+    const rBed2 = config.rooms.bedroom2;
+    const rKitchen = config.rooms.kitchen;
+    const offs = config.openingOffsets || {};
+
+    const doors = [
+      // D1: Main Hall Entrance (Staircase North wall, swings North into Hall, right-hinged)
+      rStair && {
+        id: "D1",
+        orientation: "h",
+        x: rStair.x + (offs.hallDoor ?? rStair.width * 0.36),
+        z: rStair.z - rStair.depth / 2,
+        w: 3.2,
+        hinge: "end",
+        dir: -1
+      },
+      // D2: Master Bedroom Door (Hall North wall, swings North into Master Bedroom, right-hinged)
+      rHall && {
+        id: "D2",
+        orientation: "h",
+        x: rHall.x + (offs.masterDoor ?? rHall.width / 2 - 2.4),
+        z: rHall.z - rHall.depth / 2,
+        w: 2.8,
+        hinge: "end",
+        dir: -1
+      },
+      // D3: Bedroom 2 Door (Bed 2 West wall, swings East into Bed 2, right/south-hinged)
+      rBed2 && {
+        id: "D3",
+        orientation: "v",
+        x: rBed2.x - rBed2.width / 2,
+        z: rBed2.z + (offs.bed2Door ?? 5.2),
+        w: 2.8,
+        hinge: "end",
+        dir: 1
+      },
+      // D4: Kitchen Door (Kitchen North wall, swings South into Kitchen, left-hinged from Dining)
+      rKitchen && {
+        id: "D4",
+        orientation: "h",
+        x: rKitchen.x - (offs.kitchenDoor ?? rKitchen.width / 2 - 2.2),
+        z: rKitchen.z - rKitchen.depth / 2,
+        w: 2.8,
+        hinge: "start",
+        dir: 1
+      },
+      // D5: Master Bathroom Door (Master North wall, swings North into Bath)
+      rMaster && {
+        id: "D5",
+        orientation: "h",
+        x: rMaster.x + 0.4,
+        z: rMaster.z - rMaster.depth / 2,
+        w: 2.6,
+        hinge: "start",
+        dir: -1
+      },
+      // D6: Bed 2 Bathroom Door (Bed 2 North wall, swings North into Bath)
+      rBed2 && {
+        id: "D6",
+        orientation: "h",
+        x: rBed2.x + (rBed2.width / 2 - 2.4),
+        z: rBed2.z - rBed2.depth / 2,
+        w: 2.6,
+        hinge: "start",
+        dir: -1
+      }
+    ].filter(Boolean);
+
+    return doors
+      .map((d) => {
+        if (d.orientation === "h") {
+          const x1 = sx(d.x - d.w / 2);
+          const x2 = sx(d.x + d.w / 2);
+          const y = sy(d.z);
+          const len = x2 - x1;
+          const hx = d.hinge === "start" ? x1 : x2;
+          const tipX = d.hinge === "start" ? hx + len * 0.58 : hx - len * 0.58;
+          const tipY = y + d.dir * len * 0.81;
+          const arcEndX = d.hinge === "start" ? x2 : x1;
+          const sweep = (d.hinge === "start" && d.dir === -1) || (d.hinge === "end" && d.dir === 1) ? 0 : 1;
+          return `
+            <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#f8fafc" stroke-width="4" />
+            <path d="M ${arcEndX} ${y} A ${len} ${len} 0 0 ${sweep} ${hx} ${y + d.dir * len}" fill="none" stroke="#b45309" stroke-width="1" stroke-dasharray="2,2" />
+            <line x1="${hx}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="#78350f" stroke-width="2.5" />
+            <text x="${(x1 + x2) / 2}" y="${y + d.dir * 12}" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#78350f">${d.id}</text>
+          `;
+        }
+        const x = sx(d.x);
+        const y1 = sy(d.z - d.w / 2);
+        const y2 = sy(d.z + d.w / 2);
+        const len = y2 - y1;
+        const hy = d.hinge === "start" ? y1 : y2;
+        const tipX = x + d.dir * len * 0.81;
+        const tipY = d.hinge === "start" ? hy + len * 0.58 : hy - len * 0.58;
+        const arcEndY = d.hinge === "start" ? y2 : y1;
+        const sweep = (d.hinge === "start" && d.dir === 1) || (d.hinge === "end" && d.dir === -1) ? 1 : 0;
+        return `
+          <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#f8fafc" stroke-width="4" />
+          <path d="M ${x} ${arcEndY} A ${len} ${len} 0 0 ${sweep} ${x + d.dir * len} ${hy}" fill="none" stroke="#b45309" stroke-width="1" stroke-dasharray="2,2" />
+          <line x1="${x}" y1="${hy}" x2="${tipX}" y2="${tipY}" stroke="#78350f" stroke-width="2.5" />
+          <text x="${x + d.dir * 12}" y="${(y1 + y2) / 2}" text-anchor="middle" dominant-baseline="middle" font-size="7.5" font-weight="bold" fill="#78350f">${d.id}</text>
+        `;
+      })
+      .join("");
+  })();
+
   const rows = rooms
     .map(
       ([, r]) =>
@@ -179,6 +288,7 @@ export function printContractorBlueprint(config) {
             ${roomRects}
             ${furnRects}
             ${windowMarks}
+            ${doorMarks}
           </svg>
           <div class="tables">
             <table>
