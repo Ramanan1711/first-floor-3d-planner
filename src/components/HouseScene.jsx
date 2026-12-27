@@ -612,14 +612,20 @@ function RoomBox({
             wallHeight={wallHeight}
             wallThickness={wallT}
             wallColor={wallColor}
-            doorOffset={openingOffsets.hallDoor ?? width * 0.36}
-            doorWidth={3.2}
-            doorHeight={7.6}
-            doorColor="#6e472b"
+            doorOffset={openingOffsets.hallDoor ?? 4.1}
+            doorWidth={7.0}
+            doorHeight={7.0}
+            doorColor="#b8742c"
+            doorStyle="carvedVasakal"
             hingeSide="right"
             position={[0, 0, -depth / 2]}
           />
-          <StaircaseDetails width={width} depth={depth} />
+          <StaircaseDetails
+            width={width}
+            depth={depth}
+            doorOffset={openingOffsets.hallDoor ?? 4.1}
+            doorWidth={7.0}
+          />
         </>
       )}
 

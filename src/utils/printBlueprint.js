@@ -169,13 +169,13 @@ export function printContractorBlueprint(config) {
     const offs = config.openingOffsets || {};
 
     const doors = [
-      // D1: Main Hall Entrance (Staircase North wall, swings North into Hall, right-hinged)
+      // D1: Main Hall Entrance (7' x 7' Carved Vasakal Frame on Staircase North wall)
       rStair && {
         id: "D1",
         orientation: "h",
-        x: rStair.x + (offs.hallDoor ?? rStair.width * 0.36),
+        x: rStair.x + (offs.hallDoor ?? 4.1),
         z: rStair.z - rStair.depth / 2,
-        w: 3.2,
+        w: 7.0,
         hinge: "end",
         dir: -1
       },

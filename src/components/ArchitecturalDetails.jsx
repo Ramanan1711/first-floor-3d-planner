@@ -314,6 +314,186 @@ export function OpenDoor({
   doorStyle = "standard"
 }) {
   const [isOpen, setIsOpen] = React.useState(defaultOpen);
+
+  if (doorStyle === "carvedVasakal") {
+    // 7' x 7' Traditional Carved Teakwood Vasakal / Main Entrance Frame
+    const totalW = width; // 7.0'
+    const totalH = height; // 7.0'
+    const baseH = 0.34;
+    const pedW = 1.02;
+    const pedH = 1.55;
+    const pedD = 0.88;
+    const jambW = 0.82;
+    const clearW = totalW - pedW * 2 - jambW * 2; // ~3.32' clear doorway
+    const clearH = 5.45;
+    const crownH = totalH - clearH; // ~1.55' ornate top crown
+    const teakMain = "#b8742c";
+    const teakLight = "#cc883b";
+    const teakDeep = "#854c16";
+    const leafW = clearW / 2;
+    const openAngle = isOpen ? 1.05 : 0;
+
+    return (
+      <group position={position} rotation={rotation}>
+        {/* Bottom Solid Threshold Sill */}
+        <mesh castShadow receiveShadow position={[0, baseH / 2, 0]}>
+          <boxGeometry args={[totalW + 0.3, baseH, pedD + 0.12]} />
+          <meshStandardMaterial color={teakMain} roughness={0.44} />
+        </mesh>
+
+        {/* Left & Right Outer Pedestals + Spiral Pillars + Multi-Tiered Carved Jambs */}
+        {[-1, 1].map((side) => {
+          const pedX = side * (totalW / 2 - pedW / 2);
+          const jambX = side * (clearW / 2 + jambW / 2);
+          const pillarH = clearH - baseH - pedH;
+          return (
+            <group key={`vasakal-side-${side}`}>
+              {/* Carved Pedestal Block */}
+              <mesh castShadow receiveShadow position={[pedX, baseH + pedH / 2, 0]}>
+                <boxGeometry args={[pedW, pedH, pedD]} />
+                <meshStandardMaterial color={teakMain} roughness={0.44} />
+              </mesh>
+              {/* Pedestal Recessed Relief Frame (front & back) */}
+              {[-1, 1].map((fz) => (
+                <group key={`ped-face-${fz}`} position={[pedX, baseH + pedH / 2, fz * (pedD / 2 + 0.01)]}>
+                  <mesh>
+                    <boxGeometry args={[pedW * 0.72, pedH * 0.74, 0.03]} />
+                    <meshStandardMaterial color={teakDeep} roughness={0.55} />
+                  </mesh>
+                  <mesh position={[0, 0, fz * 0.018]}>
+                    <boxGeometry args={[pedW * 0.42, pedH * 0.54, 0.03]} />
+                    <meshStandardMaterial color={teakLight} roughness={0.42} />
+                  </mesh>
+                </group>
+              ))}
+
+              {/* Twisted / Spiral Column */}
+              <group position={[pedX, baseH + pedH + pillarH / 2, 0]}>
+                <mesh castShadow>
+                  <cylinderGeometry args={[0.24, 0.27, pillarH, 16]} />
+                  <meshStandardMaterial color={teakLight} roughness={0.4} />
+                </mesh>
+                {/* Spiral / Ringed Fluting Accents */}
+                {Array.from({ length: 9 }).map((_, ri) => {
+                  const ry = -pillarH / 2 + 0.28 + ri * ((pillarH - 0.56) / 8);
+                  return (
+                    <mesh key={`ring-${ri}`} position={[0, ry, 0]} rotation={[0.35, ri * 0.4, 0]}>
+                      <torusGeometry args={[0.255, 0.045, 8, 16]} />
+                      <meshStandardMaterial color={teakDeep} roughness={0.48} />
+                    </mesh>
+                  );
+                })}
+                {/* Column Base & Capital Collars */}
+                <mesh position={[0, -pillarH / 2 + 0.14, 0]}>
+                  <cylinderGeometry args={[0.34, 0.38, 0.28, 16]} />
+                  <meshStandardMaterial color={teakMain} roughness={0.45} />
+                </mesh>
+                <mesh position={[0, pillarH / 2 - 0.14, 0]}>
+                  <cylinderGeometry args={[0.36, 0.32, 0.28, 16]} />
+                  <meshStandardMaterial color={teakMain} roughness={0.45} />
+                </mesh>
+              </group>
+
+              {/* 3-Tiered Carved Inner Jamb */}
+              <mesh castShadow receiveShadow position={[jambX, baseH + (clearH - baseH) / 2, 0]}>
+                <boxGeometry args={[jambW, clearH - baseH, 0.72]} />
+                <meshStandardMaterial color={teakMain} roughness={0.45} />
+              </mesh>
+              {/* Stepped Vertical Relief Bands */}
+              {[0.18, 0, -0.18].map((bx, bi) => (
+                <mesh
+                  key={`band-${bi}`}
+                  position={[jambX + side * bx, baseH + (clearH - baseH) / 2, 0]}
+                >
+                  <boxGeometry args={[0.16, clearH - baseH - 0.12, 0.78 - bi * 0.04]} />
+                  <meshStandardMaterial color={bi % 2 === 0 ? teakLight : teakDeep} roughness={0.46} />
+                </mesh>
+              ))}
+            </group>
+          );
+        })}
+
+        {/* Inner Carved Lintel Beam above Doorway */}
+        <mesh castShadow receiveShadow position={[0, clearH + 0.22, 0]}>
+          <boxGeometry args={[totalW - pedW * 2 + 0.4, 0.44, 0.74]} />
+          <meshStandardMaterial color={teakMain} roughness={0.44} />
+        </mesh>
+
+        {/* Grand Carved Arch Crown / Thoranam Header (Gajalakshmi + Elephants + Rosettes) */}
+        <group position={[0, clearH + crownH / 2, 0]}>
+          {/* Main Crown Beam */}
+          <mesh castShadow receiveShadow position={[0, 0.05, 0]}>
+            <boxGeometry args={[totalW + 0.35, crownH * 0.72, 0.86]} />
+            <meshStandardMaterial color={teakMain} roughness={0.42} />
+          </mesh>
+          {/* Stepped Arched Top Crest */}
+          <mesh castShadow position={[0, crownH * 0.38, 0]}>
+            <boxGeometry args={[totalW * 0.68, crownH * 0.36, 0.78]} />
+            <meshStandardMaterial color={teakLight} roughness={0.4} />
+          </mesh>
+          <mesh castShadow position={[0, crownH * 0.54, 0]}>
+            <boxGeometry args={[totalW * 0.32, crownH * 0.24, 0.72]} />
+            <meshStandardMaterial color={teakLight} roughness={0.38} />
+          </mesh>
+          {/* Center Medallion & Flanking Elephant Reliefs (front & back) */}
+          {[-1, 1].map((fz) => (
+            <group key={`crown-face-${fz}`} position={[0, 0.06, fz * 0.45]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.42, 0.42, 0.08, 16]} />
+                <meshStandardMaterial color={teakLight} roughness={0.4} />
+              </mesh>
+              {[-1.35, 1.35].map((ex, ei) => (
+                <mesh key={`el-${ei}`} position={[ex, 0.02, 0]}>
+                  <boxGeometry args={[0.85, 0.52, 0.06]} />
+                  <meshStandardMaterial color={teakDeep} roughness={0.5} />
+                </mesh>
+              ))}
+              {/* Corner Lotus Rosettes */}
+              {[-totalW / 2 + 0.25, totalW / 2 - 0.25].map((rx, ri) => (
+                <mesh key={`ros-${ri}`} position={[rx, -0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[0.26, 0.26, 0.07, 12]} />
+                  <meshStandardMaterial color={teakLight} roughness={0.42} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+
+        {/* Double Teakwood Door Leaves Inside Clear Opening (click to toggle open/closed) */}
+        {[-1, 1].map((side) => {
+          const hingeX = side * (clearW / 2);
+          const leafCenterX = -side * (leafW / 2);
+          const leafH = clearH - baseH;
+          return (
+            <group
+              key={`vasakal-leaf-${side}`}
+              position={[hingeX, baseH, 0]}
+              rotation={[0, side * openAngle, 0]}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsOpen((prev) => !prev);
+              }}
+            >
+              <mesh castShadow position={[leafCenterX, leafH / 2, 0]}>
+                <boxGeometry args={[leafW - 0.03, leafH, 0.14]} />
+                <meshStandardMaterial color="#6e3f1d" roughness={0.45} />
+              </mesh>
+              {/* Brass Knob */}
+              <mesh position={[leafCenterX - side * (leafW * 0.34), 2.9, 0.1]}>
+                <sphereGeometry args={[0.09, 10, 10]} />
+                <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
+              </mesh>
+              <mesh position={[leafCenterX - side * (leafW * 0.34), 2.9, -0.1]}>
+                <sphereGeometry args={[0.09, 10, 10]} />
+                <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
+              </mesh>
+            </group>
+          );
+        })}
+      </group>
+    );
+  }
+
   const jambThick = 0.16;
   const leafWidth = width - jambThick * 2;
   const leafHeight = height - jambThick;
@@ -567,16 +747,17 @@ export function FlutedWall({ position, width = 10.6, height = 9.5 }) {
   );
 }
 
-export function StaircaseDetails({ width, depth }) {
+export function StaircaseDetails({ width, depth, doorOffset = 4.1, doorWidth = 7.0 }) {
   const flightSteps = 6;
-  const landingW = 2.8;
-  const flightLen = width * 0.55;
+  const landingW = 2.4;
+  const startX = -width / 2 + landingW;
+  const frameLeftX = doorOffset - doorWidth / 2;
+  const flightLen = Math.max(4.5, frameLeftX - 0.1 - startX);
   const stepRun = flightLen / flightSteps;
   const midRise = 3.2;
   const topRise = 6.4;
   const stepRise1 = midRise / flightSteps;
   const stepRise2 = (topRise - midRise) / flightSteps;
-  const startX = -width / 2 + landingW;
   const flightD = 2.1;
 
   return (
