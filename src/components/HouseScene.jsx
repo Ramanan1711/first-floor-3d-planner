@@ -107,6 +107,7 @@ function WallWithOpenings({
           doorColor={op.doorColor ?? "#8f6a4a"}
           defaultOpen={op.defaultOpen ?? true}
           hingeSide={op.hingeSide ?? "left"}
+          doorStyle={op.doorStyle ?? "standard"}
         />
       );
     } else if (op.type === "glassDoor") {
@@ -174,7 +175,8 @@ function WallWithDoorway({
   doorColor = "#8f6a4a",
   defaultOpen = true,
   showDoor = true,
-  hingeSide = "left"
+  hingeSide = "left",
+  doorStyle = "standard"
 }) {
   const halfWall = wallLength / 2;
   const doorLeft = doorOffset - doorWidth / 2;
@@ -214,6 +216,7 @@ function WallWithDoorway({
           doorColor={doorColor}
           defaultOpen={defaultOpen}
           hingeSide={hingeSide}
+          doorStyle={doorStyle}
         />
       )}
     </group>
@@ -343,6 +346,7 @@ function RoomBox({
           doorOffset={openingOffsets.masterDoor ?? width / 2 - 2.4}
           doorWidth={2.8}
           hingeSide="right"
+          doorStyle="flutedWalnut"
           position={[0, 0, -depth / 2]}
         />
       )}
@@ -357,6 +361,7 @@ function RoomBox({
           doorOffset={openingOffsets.kitchenDoor ?? width / 2 - 2.2}
           doorWidth={2.8}
           hingeSide="right"
+          doorStyle="flutedWalnut"
           position={[0, 0, -depth / 2]}
           rotation={[0, Math.PI, 0]}
         />
@@ -452,7 +457,7 @@ function RoomBox({
           position={[-width / 2, 0, 0]}
           rotation={[0, -Math.PI / 2, 0]}
           openings={[
-            { type: "door", offset: openingOffsets.bed2Door ?? 5.2, width: 2.8, height: 7.2, hingeSide: "right" }
+            { type: "door", offset: openingOffsets.bed2Door ?? 5.2, width: 2.8, height: 7.2, hingeSide: "right", doorStyle: "flutedWalnut" }
           ]}
         />
       )}

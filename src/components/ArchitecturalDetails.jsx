@@ -310,33 +310,101 @@ export function OpenDoor({
   height = 7.2,
   defaultOpen = true,
   doorColor = "#8f6a4a",
-  hingeSide = "left"
+  hingeSide = "left",
+  doorStyle = "standard"
 }) {
   const [isOpen, setIsOpen] = React.useState(defaultOpen);
   const jambThick = 0.16;
   const leafWidth = width - jambThick * 2;
+  const leafHeight = height - jambThick;
   const isRightHinge = hingeSide === "right";
   const hingeX = isRightHinge ? width / 2 - jambThick : -width / 2 + jambThick;
   const leafCenterX = isRightHinge ? -leafWidth / 2 : leafWidth / 2;
   const handleX = isRightHinge ? -leafWidth + 0.3 : leafWidth - 0.3;
   const openAngle = isRightHinge ? -0.95 : 0.95;
 
+  const isFlutedWalnut = doorStyle === "flutedWalnut";
+  const jambColor = isFlutedWalnut ? "#3d2415" : "#5c402c";
+  const slabColor = isFlutedWalnut ? "#4e2e1c" : doorColor;
+
+  // Dimensions for the fluted walnut inlay panel (matches uploaded reference)
+  const innerW = leafWidth * 0.68;
+  const innerH = leafHeight * 0.76;
+  const panelCenterY = leafHeight * 0.51;
+  const band = Math.min(leafWidth * 0.125, 0.3);
+  const centerW = innerW - band * 2;
+  const centerH = innerH - band;
+  const grooveCount = 5;
+
+  const renderFlutedFace = (faceZ, dir) => (
+    <group position={[leafCenterX, panelCenterY, faceZ]}>
+      {/* Outer dark inlay border */}
+      <mesh position={[0, 0, dir * 0.004]}>
+        <boxGeometry args={[innerW + 0.04, innerH + 0.04, 0.008]} />
+        <meshStandardMaterial color="#1b110c" roughness={0.6} />
+      </mesh>
+      {/* Top golden-teak fluted bar */}
+      <mesh position={[0, innerH / 2 - band / 2, dir * 0.01]}>
+        <boxGeometry args={[innerW, band, 0.012]} />
+        <meshStandardMaterial color="#b47239" roughness={0.48} />
+      </mesh>
+      {/* Horizontal flutes on top bar */}
+      {Array.from({ length: grooveCount }).map((_, i) => {
+        const gy = innerH / 2 - (band / (grooveCount + 1)) * (i + 1);
+        return (
+          <mesh key={`tg-${i}`} position={[0, gy, dir * 0.017]}>
+            <boxGeometry args={[innerW - 0.04, 0.014, 0.005]} />
+            <meshStandardMaterial color="#4a2a16" roughness={0.7} />
+          </mesh>
+        );
+      })}
+      {/* Left & Right golden-teak fluted bars */}
+      {[-1, 1].map((side) => (
+        <group key={`sb-${side}`} position={[side * (innerW / 2 - band / 2), -band / 2, 0]}>
+          <mesh position={[0, 0, dir * 0.01]}>
+            <boxGeometry args={[band, innerH - band, 0.012]} />
+            <meshStandardMaterial color="#b47239" roughness={0.48} />
+          </mesh>
+          {Array.from({ length: grooveCount }).map((_, i) => {
+            const gx = -band / 2 + (band / (grooveCount + 1)) * (i + 1);
+            return (
+              <mesh key={`sg-${side}-${i}`} position={[gx, 0, dir * 0.017]}>
+                <boxGeometry args={[0.014, innerH - band - 0.02, 0.005]} />
+                <meshStandardMaterial color="#4a2a16" roughness={0.7} />
+              </mesh>
+            );
+          })}
+        </group>
+      ))}
+      {/* Inner dark inlay frame around center walnut panel */}
+      <mesh position={[0, -band / 2, dir * 0.01]}>
+        <boxGeometry args={[centerW + 0.03, centerH + 0.02, 0.01]} />
+        <meshStandardMaterial color="#1b110c" roughness={0.6} />
+      </mesh>
+      {/* Center rich walnut panel */}
+      <mesh position={[0, -band / 2, dir * 0.014]}>
+        <boxGeometry args={[centerW - 0.02, centerH - 0.02, 0.01]} />
+        <meshStandardMaterial color="#5b3622" roughness={0.42} />
+      </mesh>
+    </group>
+  );
+
   return (
     <group position={position} rotation={rotation}>
       {/* Top Header Trim */}
       <mesh position={[0, height - jambThick / 2, 0]}>
         <boxGeometry args={[width, jambThick, 0.5]} />
-        <meshStandardMaterial color="#5c402c" roughness={0.6} />
+        <meshStandardMaterial color={jambColor} roughness={0.6} />
       </mesh>
       {/* Left Jamb */}
       <mesh position={[-width / 2 + jambThick / 2, height / 2, 0]}>
         <boxGeometry args={[jambThick, height, 0.5]} />
-        <meshStandardMaterial color="#5c402c" roughness={0.6} />
+        <meshStandardMaterial color={jambColor} roughness={0.6} />
       </mesh>
       {/* Right Jamb */}
       <mesh position={[width / 2 - jambThick / 2, height / 2, 0]}>
         <boxGeometry args={[jambThick, height, 0.5]} />
-        <meshStandardMaterial color="#5c402c" roughness={0.6} />
+        <meshStandardMaterial color={jambColor} roughness={0.6} />
       </mesh>
 
       {/* Hinged Door Leaf (click to toggle open/closed) */}
@@ -348,10 +416,14 @@ export function OpenDoor({
           setIsOpen((prev) => !prev);
         }}
       >
-        <mesh castShadow position={[leafCenterX, (height - jambThick) / 2, 0]}>
-          <boxGeometry args={[leafWidth, height - jambThick, 0.14]} />
-          <meshStandardMaterial color={doorColor} roughness={0.55} />
+        <mesh castShadow position={[leafCenterX, leafHeight / 2, 0]}>
+          <boxGeometry args={[leafWidth, leafHeight, 0.14]} />
+          <meshStandardMaterial color={slabColor} roughness={isFlutedWalnut ? 0.44 : 0.55} />
         </mesh>
+
+        {isFlutedWalnut && renderFlutedFace(0.07, 1)}
+        {isFlutedWalnut && renderFlutedFace(-0.07, -1)}
+
         {/* Brass Handle */}
         <mesh position={[handleX, 3.4, 0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
