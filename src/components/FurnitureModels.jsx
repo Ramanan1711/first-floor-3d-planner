@@ -126,7 +126,7 @@ function SofaModel({ w, d, isChaise, isUShape }) {
 
   if (isUShape) {
     const sideLen = 6.2;
-    const sideD = 3.0;
+    const sideD = Math.min(3.0, w * 0.25);
     return (
       <group>
         {/* Back Main Section (4 seats) */}

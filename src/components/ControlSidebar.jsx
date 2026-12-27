@@ -93,13 +93,13 @@ export default function ControlSidebar({
       let nextRoomFurn = [];
       if (roomKey === "hall" && template === "u10") {
         nextRoomFurn = [
-          { id: "hall-sofa", type: "sofa", room: "hall", x: -2.0, z: 13.7, w: 11.5, d: 3.2, rotation: Math.PI, isUShape: true },
-          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.0, z: 8.7, w: 4.0, d: 2.4, rotation: 0, hasRug: true }
+          { id: "hall-sofa", type: "sofa", room: "hall", x: -3.8, z: 13.7, w: 8.0, d: 3.2, rotation: Math.PI, isUShape: true },
+          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -3.8, z: 8.7, w: 3.4, d: 2.2, rotation: 0, hasRug: true }
         ];
       } else if (roomKey === "hall" && template === "lshape") {
         nextRoomFurn = [
-          { id: "hall-sofa", type: "sofa", room: "hall", x: -2.5, z: 11.2, w: 8, d: 3.5, rotation: Math.PI, isChaise: true },
-          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -2.5, z: 5.5, w: 3.6, d: 2.2, rotation: 0, hasRug: true },
+          { id: "hall-sofa", type: "sofa", room: "hall", x: -3.8, z: 11.2, w: 7.6, d: 3.5, rotation: Math.PI, isChaise: true },
+          { id: "hall-coffee-table", type: "coffeeTable", room: "hall", x: -3.8, z: 5.5, w: 3.4, d: 2.2, rotation: 0, hasRug: true },
           { id: "hall-armchair", type: "armchair", room: "hall", x: 2.5, z: 5.5, w: 2.4, d: 2.4, rotation: -Math.PI / 2 }
         ];
       } else if (roomKey === "bedroom2" && template === "king") {
