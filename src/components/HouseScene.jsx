@@ -683,8 +683,8 @@ function RoomBox({
         </>
       )}
 
-      {roomKey === "masterBath" && <BathroomDetails width={width} depth={depth} mirrorSide="left" />}
-      {roomKey === "bed2Bath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" />}
+      {roomKey === "masterBath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" vanityWall="north" exhaustSide="left" />}
+      {roomKey === "bed2Bath" && <BathroomDetails width={width} depth={depth} mirrorSide="right" vanityWall="north" exhaustSide="right" />}
       {isBalcony && (
         <BalconyDetails
           width={width}

@@ -976,7 +976,125 @@ export function KitchenDetails({ width, depth, cabinetColor = "#3c4045" }) {
   );
 }
 
-export function BathroomDetails({ width, depth, mirrorSide = "left" }) {
+export function BathroomDetails({ width, depth, mirrorSide = "left", vanityWall = "side", exhaustSide = "north" }) {
+  if (vanityWall === "north") {
+    const vanityX = width / 2 - 1.8;
+    const vanityZ = -depth / 2 + 0.8;
+    const toiletX = -width / 2 + 4.4;
+
+    return (
+      <group>
+        {/* Vanity Cabinet (Right side of 10' North wall, directly opposite entrance door) */}
+        <mesh castShadow receiveShadow position={[vanityX, 1.3, vanityZ]}>
+          <boxGeometry args={[2.6, 2.3, 1.4]} />
+          <meshStandardMaterial color="#a68c6e" roughness={0.6} />
+        </mesh>
+        {/* Vanity Countertop */}
+        <mesh position={[vanityX, 2.52, vanityZ]}>
+          <boxGeometry args={[2.7, 0.16, 1.5]} />
+          <meshStandardMaterial color="#f5f3ef" roughness={0.2} />
+        </mesh>
+        {/* Ceramic Wash Basin & Chrome Faucet */}
+        <mesh castShadow position={[vanityX, 2.7, vanityZ + 0.08]}>
+          <cylinderGeometry args={[0.55, 0.42, 0.24, 18]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.15} />
+        </mesh>
+        <mesh position={[vanityX, 2.9, vanityZ - 0.38]}>
+          <cylinderGeometry args={[0.04, 0.04, 0.38, 10]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh position={[vanityX, 3.06, vanityZ - 0.22]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.34, 10]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+        </mesh>
+        {/* Mirror (mounted on North wall directly facing the entrance door) */}
+        <mesh position={[vanityX, 4.35, -depth / 2 + 0.25]}>
+          <boxGeometry args={[2.2, 2.5, 0.08]} />
+          <meshStandardMaterial color="#b8d0e0" metalness={0.8} roughness={0.1} />
+        </mesh>
+
+        {/* Vanity Soap Dispenser & Cup */}
+        <mesh position={[vanityX - 0.9, 2.78, vanityZ - 0.1]}>
+          <cylinderGeometry args={[0.1, 0.12, 0.35, 10]} />
+          <meshStandardMaterial color="#d4af37" metalness={0.7} roughness={0.25} />
+        </mesh>
+        <mesh position={[vanityX - 0.62, 2.74, vanityZ - 0.1]}>
+          <cylinderGeometry args={[0.1, 0.09, 0.28, 10]} />
+          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
+        </mesh>
+
+        {/* Walk-in Glass Shower Partition (Left / West end) */}
+        <mesh position={[-width / 2 + 3.0, 3.6, -0.3]}>
+          <boxGeometry args={[0.1, 6.8, depth - 0.8]} />
+          <meshStandardMaterial color="#cce2ee" transparent opacity={0.32} roughness={0.1} />
+        </mesh>
+
+        {/* Rain Showerhead & Chrome Arm */}
+        <group position={[-width / 2 + 1.4, 7.2, -depth / 2 + 0.8]}>
+          <mesh position={[0, 0, -0.35]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.05, 0.05, 0.9, 8]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, -0.08, 0.08]}>
+            <cylinderGeometry args={[0.42, 0.42, 0.08, 16]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.85} roughness={0.15} />
+          </mesh>
+        </group>
+
+        {/* Toilet (Center-left) */}
+        <group position={[toiletX, 0.15, -depth / 2 + 1.1]}>
+          <mesh castShadow position={[0, 0.65, 0]}>
+            <cylinderGeometry args={[0.55, 0.45, 1.3, 14]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.2} />
+          </mesh>
+          <mesh castShadow position={[0, 1.4, -0.45]}>
+            <boxGeometry args={[1.1, 1.3, 0.5]} />
+            <meshStandardMaterial color="#ffffff" roughness={0.2} />
+          </mesh>
+        </group>
+
+        {/* Chrome Towel Rack & Folded Towel on East Wall */}
+        <group position={[width / 2 - 0.25, 3.2, 0.3]} rotation={[0, Math.PI / 2, 0]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.04, 0.04, 1.6, 8]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.2} />
+          </mesh>
+          <mesh castShadow position={[0, -0.45, -0.04]}>
+            <boxGeometry args={[1.1, 0.9, 0.14]} />
+            <meshStandardMaterial color="#e6dfd5" roughness={0.9} />
+          </mesh>
+        </group>
+
+        {/* Wall-Mounted Exhaust Fan for Air Ventilation */}
+        <group
+          position={
+            exhaustSide === "left"
+              ? [-width / 2 + 0.24, 7.6, 0]
+              : exhaustSide === "right"
+                ? [width / 2 - 0.24, 7.6, 0]
+                : [width / 2 - 1.2, 7.6, -depth / 2 + 0.24]
+          }
+          rotation={
+            exhaustSide === "left"
+              ? [0, Math.PI / 2, 0]
+              : exhaustSide === "right"
+                ? [0, -Math.PI / 2, 0]
+                : [0, 0, 0]
+          }
+        >
+          <mesh>
+            <boxGeometry args={[0.9, 0.9, 0.12]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0, 0.05]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.34, 0.34, 0.06, 16]} />
+            <meshStandardMaterial color="#475569" roughness={0.5} />
+          </mesh>
+        </group>
+      </group>
+    );
+  }
+
   const vanityX = mirrorSide === "left" ? -width / 2 + 0.95 : width / 2 - 0.95;
   const toiletX = mirrorSide === "left" ? width / 2 - 1.0 : -width / 2 + 1.0;
 
