@@ -342,22 +342,10 @@ export default function FrontElevation({ isNight = false, hideGroundShell = fals
         <meshStandardMaterial color={cream} roughness={0.65} />
       </mesh>
 
-      {/* Balcony Back Wall (at z = 21.5, closing south side of Staircase/Hall landing) */}
-      <mesh receiveShadow position={[4.5, 15, 21.5]}>
-        <boxGeometry args={[7.0, 9.8, 0.35]} />
-        <meshStandardMaterial color={lightWall} roughness={0.7} />
-      </mesh>
-      {/* Balcony Wood Ceiling */}
+      {/* Open Balcony Ceiling (no back wall/door so the Staircase & 7'x7' Hall Entrance remain visible) */}
       <mesh receiveShadow position={[4.5, 19.75, 23.6]}>
         <boxGeometry args={[7.0, 0.25, 4.2]} />
         <meshStandardMaterial color={wood} roughness={0.55} />
-      </mesh>
-      <WallSconce position={[3.6, 14.5, 21.72]} isNight={isNight} />
-
-      {/* Balcony Dark Wood Entry Door */}
-      <mesh castShadow position={[6.3, 13.8, 21.72]}>
-        <boxGeometry args={[2.3, 7.2, 0.16]} />
-        <meshStandardMaterial color="#4f3727" roughness={0.55} />
       </mesh>
 
       {/* Balcony Glass Railing with Gold Handrail */}
