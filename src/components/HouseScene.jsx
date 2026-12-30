@@ -298,9 +298,9 @@ function RoomBox({
             {
               type: "window",
               offset: 0,
-              width: 1.5,
-              height: 2.0,
-              sillHeight: 5.0,
+              width: 2.0,
+              height: 1.5,
+              sillHeight: 5.5,
               showDimensions: showLabels
             }
           ]}
