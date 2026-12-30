@@ -9,6 +9,7 @@ const WALL_SWATCHES = [
 ];
 
 const FLOOR_PRESETS = [
+  { label: "Elegant White Granite (26115)", color: "#f3f4f6", roughness: 0.08 },
   { label: "Cream Marble", color: "#e8dfd5", roughness: 0.25 },
   { label: "Warm Wood", color: "#b88b5a", roughness: 0.55 },
   { label: "Dark Slate", color: "#3a3d40", roughness: 0.7 },

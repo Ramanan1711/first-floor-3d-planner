@@ -247,14 +247,16 @@ function RoomBox({
   const isMaster = roomKey === "masterBedroom";
   const isBed2 = roomKey === "bedroom2";
   const isBath = roomKey === "masterBath" || roomKey === "bed2Bath";
-  const computedRoughness = floorRoughness ?? (isHall || isDining ? 0.25 : 0.5);
+  const isGraniteFloor = isHall || isDining || isMaster || isBed2;
+  const computedRoughness = floorRoughness ?? (isGraniteFloor ? 0.08 : 0.5);
+  const computedMetalness = isGraniteFloor ? 0.12 : 0.02;
 
   return (
     <group position={[x, 0, z]}>
       {/* Floor Slab */}
       <mesh receiveShadow position={[0, 0, 0]}>
         <boxGeometry args={[width, 0.3, depth]} />
-        <meshStandardMaterial color={floorColor} roughness={computedRoughness} />
+        <meshStandardMaterial color={floorColor} roughness={computedRoughness} metalness={computedMetalness} />
       </mesh>
 
       {/* Perimeter Walls (tailored per room for doorways, windows & open-plan flow) */}
