@@ -504,8 +504,44 @@ export function OpenDoor({
   const openAngle = isRightHinge ? -0.95 : 0.95;
 
   const isFlutedWalnut = doorStyle === "flutedWalnut";
-  const jambColor = isFlutedWalnut ? "#3d2415" : "#5c402c";
-  const slabColor = isFlutedWalnut ? "#4e2e1c" : doorColor;
+  const isModernBath = doorStyle === "modernStripeBath";
+  const jambColor = isFlutedWalnut ? "#3d2415" : isModernBath ? "#eef0f3" : "#5c402c";
+  const slabColor = isFlutedWalnut ? "#4e2e1c" : isModernBath ? "#6b5f52" : doorColor;
+
+  const renderModernBathFace = (faceZ, dir) => {
+    const bandW = leafWidth * 0.24;
+    const bandX = leafWidth / 2 - bandW / 2;
+    const woodW = leafWidth - bandW;
+    const woodX = -bandW / 2;
+    const groupYs = [leafHeight * 0.2, leafHeight * 0.5, leafHeight * 0.8];
+    const lineOffsets = [-0.065, 0, 0.065];
+    return (
+      <group position={[leafCenterX, leafHeight / 2, faceZ]}>
+        {/* Full-height charcoal-black vertical band */}
+        <mesh position={[bandX, 0, dir * 0.008]}>
+          <boxGeometry args={[bandW, leafHeight, 0.012]} />
+          <meshStandardMaterial color="#1e2226" roughness={0.55} />
+        </mesh>
+        {/* Vertical cream accent stripe inside charcoal band */}
+        <mesh position={[bandX, 0, dir * 0.015]}>
+          <boxGeometry args={[0.09, leafHeight * 0.86, 0.008]} />
+          <meshStandardMaterial color="#e8e2d5" roughness={0.35} />
+        </mesh>
+        {/* 3 sets of triple horizontal cream inlay stripes across woodgrain section */}
+        {groupYs.map((gy, gi) =>
+          lineOffsets.map((dy, li) => (
+            <mesh
+              key={`mb-stripe-${gi}-${li}`}
+              position={[woodX, gy - leafHeight / 2 + dy, dir * 0.012]}
+            >
+              <boxGeometry args={[woodW, 0.032, 0.008]} />
+              <meshStandardMaterial color="#e8e2d5" roughness={0.35} />
+            </mesh>
+          ))
+        )}
+      </group>
+    );
+  };
 
   // Dimensions for the fluted walnut inlay panel (matches uploaded reference)
   const innerW = leafWidth * 0.68;
@@ -603,15 +639,25 @@ export function OpenDoor({
 
         {isFlutedWalnut && renderFlutedFace(0.07, 1)}
         {isFlutedWalnut && renderFlutedFace(-0.07, -1)}
+        {isModernBath && renderModernBathFace(0.07, 1)}
+        {isModernBath && renderModernBathFace(-0.07, -1)}
 
-        {/* Brass Handle */}
+        {/* Brass / Chrome Handle */}
         <mesh position={[handleX, 3.4, 0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
+          <meshStandardMaterial
+            color={isModernBath ? "#cbd5e1" : "#d4af37"}
+            metalness={0.8}
+            roughness={0.2}
+          />
         </mesh>
         <mesh position={[handleX, 3.4, -0.1]}>
           <sphereGeometry args={[0.1, 10, 10]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.8} roughness={0.2} />
+          <meshStandardMaterial
+            color={isModernBath ? "#cbd5e1" : "#d4af37"}
+            metalness={0.8}
+            roughness={0.2}
+          />
         </mesh>
       </group>
     </group>

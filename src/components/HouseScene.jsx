@@ -316,7 +316,7 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "door", offset: width / 2 - 2.4, width: 2.6, height: 7.2 }
+            { type: "door", offset: width / 2 - 2.4, width: 2.6, height: 7.2, doorStyle: "modernStripeBath" }
           ]}
         />
       )}
@@ -330,7 +330,7 @@ function RoomBox({
           wallColor={wallColor}
           position={[0, 0, -depth / 2]}
           openings={[
-            { type: "door", offset: 0.4, width: 2.6, height: 7.2 },
+            { type: "door", offset: 0.4, width: 2.6, height: 7.2, doorStyle: "modernStripeBath" },
             { type: "archway", offset: width / 2 - 3.0, width: 4.8, height: 8.0 }
           ]}
         />
